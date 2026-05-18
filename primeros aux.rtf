@@ -1,0 +1,1595 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2709
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import React, \{ useState, useMemo \} from 'react';\
+import \{ \
+  HeartPulse, BookOpen, Activity, Video, PhoneCall, AlertTriangle, \
+  ShieldAlert, Droplet, Flame, BriefcaseMedical, ArrowLeft, \
+  CheckCircle, XCircle, Info, Phone, PlayCircle, Bone, Search, Wind,\
+  UserCheck, Play, HelpCircle, RefreshCw, Award, ThumbsUp, ThumbsDown,\
+  FileText, Layers, Eye, Clipboard, HelpCircle as HelpIcon\
+\} from 'lucide-react';\
+\
+// --- CONSTANTES Y RECURSOS DE DATOS ---\
+\
+const DECALOGO = [\
+  "Conserva la calma: Tu tranquilidad da seguridad al residente.",\
+  "No muevas al herido sin evaluar riesgos (especialmente mayores con riesgo de fractura de cadera).",\
+  "No des de comer ni beber a una v\'edctima inconsciente.",\
+  "Manda y organiza: Delega la llamada al 112 si hay compa\'f1eros presentes.",\
+  "Protege de temperaturas extremas al usuario dependiente.",\
+  "Tranquiliza a la v\'edctima, h\'e1blale continuamente en tono suave y no la dejes sola.",\
+  "No hagas m\'e1s de lo necesario: Conoce tus l\'edmites como T\'e9cnico/a."\
+];\
+\
+const APUNTES = [\
+  \{\
+    title: "1. La Cadena PAS",\
+    content: "La conducta PAS (Proteger, Alertar, Socorrer) es el pilar de los primeros auxilios. En instituciones, Proteger implica asegurar que la zona de la ca\'edda o accidente no ponga en riesgo a otros usuarios (por ejemplo, frenar una silla de ruedas o limpiar l\'edquidos deslizantes). Alertar requiere conocer los protocolos internos de aviso r\'e1pido al personal de enfermer\'eda y llamar al 112 de forma coordinada. Socorrer exige una evaluaci\'f3n primaria rigurosa."\
+  \},\
+  \{\
+    title: "2. Soporte Vital B\'e1sico (SVB)",\
+    content: "El SVB engloba la apertura de la v\'eda a\'e9rea (frente-ment\'f3n) y la comprobaci\'f3n de respiraci\'f3n mediante el m\'e9todo Ver-O\'edr-Sentir (m\'e1ximo 10 segundos). Ante un paciente que no respira con normalidad o boquea, se asume Parada Cardiorrespiratoria (PCR). Se debe iniciar la maniobra de reanimaci\'f3n cardiopulmonar (RCP) aplicando 30 compresiones tor\'e1cicas profundas (5-6 cm) seguidas de 2 insuflaciones. El uso del DESA debe realizarse de inmediato en cuanto est\'e9 disponible."\
+  \},\
+  \{\
+    title: "3. Obstrucci\'f3n V\'eda A\'e9rea (OVACE)",\
+    content: "En el comedor de instituciones sociosanitarias, los atragantamientos son emergencias frecuentes debido a la disfagia. Ante una tos fuerte y eficaz (obstrucci\'f3n leve), el \'fanico protocolo v\'e1lido es animar a toser. Si la tos se vuelve ineficaz y la obstrucci\'f3n es severa, se deben aplicar alternativamente 5 golpes interescapulares (en la espalda) e inclinar a la persona, seguidos de 5 compresiones abdominales (maniobra de Heimlich). Si la persona pierde la consciencia, se inicia la RCP."\
+  \},\
+  \{\
+    title: "4. Traumatismos y Quemaduras",\
+    content: "En personas mayores, cualquier ca\'edda acarrea riesgo de fractura de cadera o f\'e9mur (pierna acortada y pie rotado hacia fuera). Nunca se debe mover al usuario; se inmoviliza y se avisa al 112. Para las quemaduras, la Regla del Agua es irrefutable: enfriar con agua fresca a chorro suave durante un m\'ednimo de 15-20 minutos para detener la quemadura profunda. Prohibido reventar ampollas o aplicar remedios caseros como pasta de dientes o aceites."\
+  \}\
+];\
+\
+const GUIDES = [\
+  \{\
+    id: 'pas',\
+    title: 'La Regla de Oro: Conducta P.A.S.',\
+    tags: ['pas', 'seguridad', 'emergencia', 'inicio'],\
+    icon: <ShieldAlert className="w-8 h-8 text-blue-500" />,\
+    color: 'bg-blue-100',\
+    content: [\
+      \{ subtitle: '1. PROTEGER (P)', text: 'Asegura el lugar del accidente. Antes de actuar, aseg\'farate de que tanto t\'fa, como el usuario y los presentes est\'e1is a salvo de nuevos riesgos (ej. retirar obst\'e1culos, apartar sillas de ruedas, cerrar llaves de paso, desconectar aparatos el\'e9ctricos).' \},\
+      \{ subtitle: '2. ALERTAR (A)', text: 'Llama de inmediato a los servicios de emergencia (112). Transmite: ubicaci\'f3n exacta de la instituci\'f3n/habitaci\'f3n, n\'famero de v\'edctimas, edad aproximada, estado de consciencia/respiraci\'f3n y qu\'e9 ha ocurrido. \'a1No cuelgues primero!' \},\
+      \{ subtitle: '3. SOCORRER (S)', text: 'Una vez seguro el entorno y dada la alarma, atiende a la v\'edctima. Realiza la evaluaci\'f3n primaria (consciencia y respiraci\'f3n) y secundaria, priorizando las lesiones vitales.' \}\
+    ]\
+  \},\
+  \{\
+    id: 'svb',\
+    title: 'Soporte Vital B\'e1sico (SVB)',\
+    tags: ['rcp', 'parada', 'corazon', 'desa', 'respiracion'],\
+    icon: <HeartPulse className="w-8 h-8 text-red-500" />,\
+    color: 'bg-red-100',\
+    content: [\
+      \{ subtitle: '1. Valorar la Consciencia', text: 'Arrod\'edllate a la altura de sus hombros. H\'e1blale fuerte por su nombre ("\'bfMe escucha?, \'bfSe encuentra bien?") y estim\'falale f\'edsicamente sacudiendo sus hombros con suavidad. Si no hay respuesta, la v\'edctima est\'e1 inconsciente.' \},\
+      \{ subtitle: '2. Apertura de la V\'eda A\'e9rea', text: 'Realiza la maniobra Frente-Ment\'f3n: coloca una mano sobre su frente inclinando la cabeza hacia atr\'e1s, y con la otra mano eleva el ment\'f3n. Esto eleva la base de la lengua evitando que obstruya el paso del aire.' \},\
+      \{ subtitle: '3. Valorar la Respiraci\'f3n (Ver, O\'edr, Sentir)', text: 'Manteniendo la v\'eda a\'e9rea abierta, acerca tu oreja a su boca mirando hacia su pecho. Busca: VER si se eleva el t\'f3rax, O\'cdR el flujo del aire y SENTIR el aliento en tu mejilla. Hazlo durante un M\'c1XIMO de 10 segundos.' \},\
+      \{ subtitle: '4. Compresiones Tor\'e1cicas (30)', text: 'Si no respira o boquea (respiraci\'f3n ag\'f3nica ineficaz), asume parada cardiorrespiratoria. Coloca el tal\'f3n de una mano en el centro de su pecho (mitad inferior del estern\'f3n) y la otra mano entrelazada encima. Con los brazos rectos y perpendiculares, deprime el pecho de 5 a 6 cm a un ritmo de 100 a 120 compresiones por minuto.' \},\
+      \{ subtitle: '5. Ventilaciones de Rescate (2)', text: 'Pinza la nariz con tus dedos, sella tus labios alrededor de su boca e insufla aire suavemente durante 1 segundo, observando que el pecho se eleva. Realiza 2 insuflaciones. Mant\'e9n la secuencia ininterrumpida de 30 compresiones y 2 ventilaciones (30:2).' \},\
+      \{ subtitle: '6. Uso del DESA', text: 'Enciende el desfibrilador en cuanto llegue. Seca el pecho de la v\'edctima si est\'e1 mojado, retira parches transd\'e9rmicos de medicaci\'f3n si los hubiera y coloca los electrodos adhesivos (uno debajo de la clav\'edcula derecha y otro en el costado izquierdo). Sigue estrictamente las instrucciones de voz. Aseg\'farate de que nadie toque a la v\'edctima cuando el DESA analice el ritmo o indique aplicar la descarga.' \}\
+    ]\
+  \},\
+  \{\
+    id: 'ovace',\
+    title: 'Atragantamiento (OVACE)',\
+    tags: ['atragantamiento', 'ahogo', 'heimlich', 'comedor', 'comida'],\
+    icon: <Wind className="w-8 h-8 text-teal-600" />,\
+    color: 'bg-teal-100',\
+    content: [\
+      \{ subtitle: 'Evaluaci\'f3n: \'bfLeve o Severa?', text: 'Pregunta: "\'bfTe est\'e1s ahogando?". Si puede hablar, toser con fuerza o respirar, la obstrucci\'f3n es LEVE. Si no emite sonidos, su tos es ineficaz, hace el gesto universal de llevarse las manos al cuello y palidece o se pone azul (cianosis), la obstrucci\'f3n es SEVERA.' \},\
+      \{ subtitle: 'Protocolo Obstrucci\'f3n Leve', text: 'Anima a la v\'edctima a toser en\'e9rgicamente de manera continuada. No realices ninguna otra maniobra (golpes en la espalda o compresiones) ya que podr\'edas desplazar el objeto y provocar una obstrucci\'f3n total.' \},\
+      \{ subtitle: 'Protocolo Obstrucci\'f3n Severa (V\'edctima Consciente)', text: '1. Da 5 GOLPES INTERESCAPULARES: Col\'f3cate a su lado, inclina su tronco hacia delante apoyando una mano en su pecho y dale 5 golpes secos con el tal\'f3n de tu otra mano en la zona alta de la espalda (entre los om\'f3platos).\\n2. Da 5 COMPRESIONES ABDOMINALES (Maniobra de Heimlich): Si no se expulsa el objeto, sit\'faate detr\'e1s, rod\'e9ala con tus brazos por debajo de las axilas, coloca tu pu\'f1o con el pulgar hacia dentro justo por encima de su ombligo y tu otra mano sobre el pu\'f1o. Presiona con un movimiento r\'e1pido y fuerte hacia dentro y hacia arriba.' \},\
+      \{ subtitle: 'V\'edctima que queda Inconsciente', text: 'Acomp\'e1\'f1ala suavemente al suelo para evitar golpes, llama al 112 (si no se ha hecho ya) e inicia inmediatamente el protocolo de RCP (30 compresiones y 2 ventilaciones), revisando la boca antes de cada insuflaci\'f3n por si el objeto ha salido a la cavidad bucal.' \}\
+    ]\
+  \},\
+  \{\
+    id: 'hemorragias',\
+    title: 'Control de Hemorragias',\
+    tags: ['sangre', 'corte', 'herida', 'hemorragia', 'torniquete'],\
+    icon: <Droplet className="w-8 h-8 text-red-600" />,\
+    color: 'bg-red-50',\
+    content: [\
+      \{ subtitle: '1. Presi\'f3n Directa', text: 'Utiliza guantes desechables. Coloca un ap\'f3sito est\'e9ril o un pa\'f1o limpio sobre la herida y realiza presi\'f3n firme de forma continua durante al menos 10 minutos. Es el m\'e9todo m\'e1s seguro y eficaz.' \},\
+      \{ subtitle: '2. Manejo de Ap\'f3sitos Empapados', text: 'Si la sangre empapa la gasa o ap\'f3sito inicial, NUNCA la retires (eliminar\'edas el co\'e1gulo en formaci\'f3n acelerando el sangrado). A\'f1ade ap\'f3sitos nuevos encima de los anteriores y contin\'faa presionando con m\'e1s fuerza.' \},\
+      \{ subtitle: '3. Elevaci\'f3n de la Extremidad', text: 'Si las lesiones est\'e1n en brazos o piernas, el\'e9valas por encima del nivel del coraz\'f3n de la v\'edctima, siempre y cuando no exista una fractura asociada, para disminuir la presi\'f3n sangu\'ednea local.' \},\
+      \{ subtitle: '4. Hemorragia Nasal (Epistaxis)', text: 'Sienta a la persona inclinando su cabeza ligeramente hacia ADELANTE (nunca hacia atr\'e1s, para evitar que trague sangre e induzca el v\'f3mito). Presiona firmemente el ala de la fosa nasal sangrante contra el tabique medio con el dedo \'edndice a modo de pinza durante 10 minutos.' \}\
+    ]\
+  \},\
+  \{\
+    id: 'quemaduras',\
+    title: 'Quemaduras T\'e9rmicas y Qu\'edmicas',\
+    tags: ['quemadura', 'fuego', 'quimico', 'cocina', 'agua'],\
+    icon: <Flame className="w-8 h-8 text-orange-500" />,\
+    color: 'bg-orange-100',\
+    content: [\
+      \{ subtitle: 'La Regla del Agua (Enfriar)', text: 'Aplica agua fr\'eda del grifo sobre la quemadura de forma inmediata a chorro suave durante un m\'ednimo de 15 a 20 minutos. Esto alivia el dolor, reduce el edema y frena la destrucci\'f3n de tejidos profundos.' \},\
+      \{ subtitle: 'Retirar Objetos Precozmente', text: 'Quita suavemente anillos, relojes, pulseras o ropa antes de que la zona comience a inflamarse. NO retires la ropa que est\'e9 adherida directamente a la piel quemada.' \},\
+      \{ subtitle: 'Mitos y Acciones Prohibidas', text: 'NUNCA apliques remedios caseros como pasta de dientes, aceite, mantequilla, vinagre o pomadas sin prescripci\'f3n. NO utilices hielo directo (puede provocar una quemadura adicional por congelaci\'f3n) y NO rompas ni pinches las ampollas (flictenas), ya que act\'faan como barrera est\'e9ril contra infecciones.' \},\
+      \{ subtitle: 'Cobertura', text: 'Cubre holgadamente la quemadura con gasas est\'e9riles impregnadas en suero fisiol\'f3gico o un pa\'f1o muy limpio y h\'famedo para proteger la zona durante el traslado.' \}\
+    ]\
+  \},\
+  \{\
+    id: 'traumatismos',\
+    title: 'Ca\'eddas y Traumatismos',\
+    tags: ['caida', 'hueso', 'fractura', 'esguince', 'golpe'],\
+    icon: <Bone className="w-8 h-8 text-gray-500" />,\
+    color: 'bg-gray-200',\
+    content: [\
+      \{ subtitle: 'Valoraci\'f3n en Dependencia', text: 'En usuarios mayores con osteoporosis, cualquier ca\'edda aparentemente leve puede causar una fractura grave de f\'e9mur o cadera. Observa si hay dolor agudo, deformaci\'f3n, acortamiento de la pierna o rotaci\'f3n externa del pie.' \},\
+      \{ subtitle: 'Fracturas Cerradas y Abiertas', text: 'En fracturas cerradas, inmoviliza la articulaci\'f3n superior e inferior a la lesi\'f3n en la posici\'f3n en la que se encuentren, usando tablillas o pa\'f1uelos. En fracturas abiertas (el hueso rompe la piel), no intentes reintroducir el hueso bajo ning\'fan concepto; limita tu acci\'f3n a cubrir la herida con ap\'f3sitos est\'e9riles.' \},\
+      \{ subtitle: 'Traumatismos Cervicales/Medulares', text: 'Ante un golpe fuerte en cabeza o espalda (sospecha de traumatismo vertebral), la regla de oro es NO MOVER a la v\'edctima salvo riesgo vital inminente. Si es obligatorio moverla, mant\'e9n alineado r\'edgidamente el eje Cabeza-Cuello-Tronco como si fuera un bloque.' \},\
+      \{ subtitle: 'Esguinces y Contusiones', text: 'Aplica fr\'edo local inmediatamente (hielo envuelto en una toalla para no da\'f1ar la piel) durante 15 minutos, mant\'e9n la zona en reposo absoluto e inmovilizada, y eleva la extremidad afectada.' \}\
+    ]\
+  \},\
+  \{\
+    id: 'intoxicaciones',\
+    title: 'Intoxicaciones y Envenenamientos',\
+    tags: ['veneno', 'toxico', 'lejia', 'limpieza', 'pastillas'],\
+    icon: <AlertTriangle className="w-8 h-8 text-green-500" />,\
+    color: 'bg-green-100',\
+    content: [\
+      \{ subtitle: 'Recopilaci\'f3n de Datos', text: 'Identifica lo antes posible: qu\'e9 sustancia ingiri\'f3 o inhal\'f3 (guarda el envase o prospecto), qu\'e9 cantidad aproximada, hace cu\'e1nto tiempo y los s\'edntomas de la v\'edctima.' \},\
+      \{ subtitle: 'Ingesta de T\'f3xicos (V\'eda Oral)', text: '\'a1NO PROVOQUES EL V\'d3MITO! Si la sustancia es corrosiva (\'e1cidos, lej\'eda, amoniaco), provocar el v\'f3mito causar\'e1 una segunda quemadura qu\'edmica en el es\'f3fago y la boca al subir. Adem\'e1s, existe un alto riesgo de aspiraci\'f3n del t\'f3xico a los pulmones.' \},\
+      \{ subtitle: 'Contacto D\'e9rmico u Ocular', text: 'Retira la ropa impregnada con guantes y lava la piel o los ojos con agua corriente en abundancia (chorro muy suave en ojos) durante al menos 15 minutos. No uses colirios ni cremas.' \},\
+      \{ subtitle: 'Contacto Inhalatorio', text: 'Prioriza tu propia seguridad. Ventila la zona abriendo ventanas o saca a la persona al exterior. Si respira con dificultad, col\'f3cala en posici\'f3n semisentada y facil\'edtale aire limpio.' \}\
+    ]\
+  \}\
+];\
+\
+// --- BANCO COMPLETO DE 20 SIMULACROS INTERACTIVOS ---\
+\
+const SIMULATIONS = [\
+  \{\
+    id: 'sim_1',\
+    title: 'Caso 1: Comedor (Atragantamiento)',\
+    difficulty: 'F\'e1cil',\
+    description: 'Durante la comida, Don Manuel, residente con disfagia, empieza a toser d\'e9bilmente y emite silbidos al intentar respirar. Se lleva las manos al cuello.',\
+    questions: [\
+      \{\
+        text: 'La tos de Don Manuel es muy d\'e9bil, sus labios est\'e1n azulados y no puede hablar. \'bfQu\'e9 actuaci\'f3n realizas?',\
+        options: [\
+          \{ text: 'Le doy un vaso de agua con espesante para ayudarle a tragar.', isCorrect: false, feedback: 'Incorrecto. Dar l\'edquidos o comida a una persona con obstrucci\'f3n severa agravar\'e1 el ahogamiento inmediato.' \},\
+          \{ text: 'Le doy 5 golpes secos en la espalda entre los om\'f3platos inclin\'e1ndole hacia delante.', isCorrect: true, feedback: '\'a1Correcto! Es el primer paso de primeros auxilios ante una obstrucci\'f3n de v\'eda a\'e9rea severa en una v\'edctima consciente.' \},\
+          \{ text: 'Comienzo de inmediato compresiones tor\'e1cicas.', isCorrect: false, feedback: 'Incorrecto. Las compresiones tor\'e1cicas se inician solo si la v\'edctima pierde la consciencia.' \}\
+        ]\
+      \},\
+      \{\
+        text: 'Tras los 5 golpes en la espalda, el objeto sigue obstruyendo la v\'eda a\'e9rea y Don Manuel sigue consciente. \'bfQu\'e9 haces ahora?',\
+        options: [\
+          \{ text: 'Aplico 5 compresiones abdominales r\'e1pidas hacia adentro y arriba (Maniobra de Heimlich).', isCorrect: true, feedback: '\'a1Excelente! Alterne 5 golpes en la espalda y 5 compresiones abdominales.' \},\
+          \{ text: 'Le meto el dedo en la boca para intentar sacar el objeto a ciegas.', isCorrect: false, feedback: 'Incorrecto. El barrido digital a ciegas puede empujar el cuerpo extra\'f1o a\'fan m\'e1s al fondo de la laringe.' \},\
+          \{ text: 'Le coloco en posici\'f3n lateral de seguridad.', isCorrect: false, feedback: 'Incorrecto. La PLS no soluciona una obstrucci\'f3n activa de la v\'eda a\'e9rea en una persona consciente.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_2',\
+    title: 'Caso 2: Usuario Inconsciente en Habitaci\'f3n',\
+    difficulty: 'Media',\
+    description: 'Entras por la ma\'f1ana a la habitaci\'f3n de Do\'f1a Carmen. No responde a tus llamadas ni al tacto.',\
+    questions: [\
+      \{\
+        text: 'Do\'f1a Carmen est\'e1 totalmente inm\'f3vil y no reacciona cuando sacudes sus hombros. \'bfQu\'e9 haces inmediatamente?',\
+        options: [\
+          \{ text: 'Llamo al m\'e9dico del centro y le tomo la tensi\'f3n.', isCorrect: false, feedback: 'Incorrecto. Ante una v\'edctima inconsciente, la prioridad vital es valorar la respiraci\'f3n abriendo la v\'eda a\'e9rea.' \},\
+          \{ text: 'Abro la v\'eda a\'e9rea con la maniobra Frente-Ment\'f3n y compruebo si respira (m\'e1ximo 10 segundos).', isCorrect: true, feedback: '\'a1Correcto! Debes ver, o\'edr y sentir la respiraci\'f3n para determinar el siguiente paso.' \},\
+          \{ text: 'Le realizo reanimaci\'f3n cardiopulmonar.', isCorrect: false, feedback: 'Incorrecto. No puedes iniciar la RCP sin comprobar antes si la persona est\'e1 respirando.' \}\
+        ]\
+      \},\
+      \{\
+        text: 'Al abrir la v\'eda a\'e9rea, observas que Do\'f1a Carmen respira con total normalidad. \'bfC\'f3mo procedes?',\
+        options: [\
+          \{ text: 'La dejas boca arriba y vas a llamar al 112.', isCorrect: false, feedback: 'Incorrecto. Si la dejas boca arriba inconsciente, la lengua puede obstruir la v\'eda a\'e9rea o puede ahogarse si vomita.' \},\
+          \{ text: 'La colocas en Posici\'f3n Lateral de Seguridad (PLS) para mantener la v\'eda a\'e9rea abierta y llamas al 112.', isCorrect: true, feedback: '\'a1Perfecto! La PLS es la postura id\'f3nea de seguridad para personas inconscientes que s\'ed respiran.' \},\
+          \{ text: 'Le das a oler amoniaco o alcohol para que reaccione.', isCorrect: false, feedback: 'Incorrecto. Echar sustancias irritantes est\'e1 contraindicado y puede da\'f1ar las mucosas respiratorias.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_3',\
+    title: 'Caso 3: Sospecha de Parada Card\'edaca',\
+    difficulty: 'Dif\'edcil',\
+    description: 'Don Jos\'e9 se desploma repentinamente en la sala de actividades. Al evaluarlo, no responde y al abrir la v\'eda a\'e9rea ves que no respira (o solo da bocanadas ineficaces).',\
+    questions: [\
+      \{\
+        text: '\'bfQu\'e9 acciones inmediatas y coordinadas debes realizar?',\
+        options: [\
+          \{ text: 'Ir a buscar un tensi\'f3metro para verificar su estado circulatorio.', isCorrect: false, feedback: 'Incorrecto. Perder\'e1s tiempo vital. Don Jos\'e9 est\'e1 en parada cardiorrespiratoria.' \},\
+          \{ text: 'Gritar pidiendo ayuda, mandar a alguien a llamar al 112 y traer el DESA del centro, e iniciar de inmediato las compresiones tor\'e1cicas (30:2).', isCorrect: true, feedback: '\'a1Perfecto! El inicio r\'e1pido del masaje card\'edaco y la b\'fasqueda del desfibrilador salvan vidas.' \},\
+          \{ text: 'Darle masajes en el pecho sin insuflarle aire porque las ventilaciones no son necesarias.', isCorrect: false, feedback: 'Incorrecto. El protocolo est\'e1ndar de SVB de primeros auxilios requiere la secuencia completa de 30 compresiones y 2 ventilaciones (30:2).' \}\
+        ]\
+      \},\
+      \{\
+        text: 'Tu compa\'f1ero llega con el DESA. \'bfQu\'e9 haces con el aparato de inmediato?',\
+        options: [\
+          \{ text: 'Espero a terminar el ciclo de 30 compresiones para abrirlo.', isCorrect: false, feedback: 'Incorrecto. El DESA se debe encender y colocar sin ninguna demora.' \},\
+          \{ text: 'Lo enciendo de inmediato y sigo rigurosamente las instrucciones de voz del aparato.', isCorrect: true, feedback: '\'a1Excelente! En cuanto llega el DESA, se enciende y sus indicaciones de voz gu\'edan toda la actuaci\'f3n.' \},\
+          \{ text: 'Le pego los parches sobre la camisa para ahorrar tiempo.', isCorrect: false, feedback: 'Incorrecto. Los parches deben ir adheridos directamente sobre la piel del pecho desnudo.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_4',\
+    title: 'Caso 4: Ca\'edda en el Ba\'f1o',\
+    difficulty: 'F\'e1cil',\
+    description: 'Do\'f1a Teresa se ha resbalado al salir de la ducha. Se queja de un dolor extremo en la cadera derecha y no puede levantarse.',\
+    questions: [\
+      \{\
+        text: 'Ves que su pierna derecha est\'e1 m\'e1s corta que la izquierda y el pie apunta hacia fuera. \'bfQu\'e9 debes hacer?',\
+        options: [\
+          \{ text: 'La arrastro con cuidado hasta el pasillo para que est\'e9 m\'e1s c\'f3moda.', isCorrect: false, feedback: 'Incorrecto. Movilizar una sospecha de fractura de f\'e9mur o cadera puede provocar dolor severo y lesiones vasculares graves.' \},\
+          \{ text: 'No moverla del suelo, abrigarla para evitar que se enfr\'ede, tranquilizarla y llamar al 112.', isCorrect: true, feedback: '\'a1Correcto! En fracturas de cadera, la inmovilizaci\'f3n en el lugar y el control t\'e9rmico son prioritarios.' \},\
+          \{ text: 'Tratar de enderezarle la pierna para aliviar la deformaci\'f3n.', isCorrect: false, feedback: 'Incorrecto. Nunca se debe intentar recolocar o alinear un hueso fracturado.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_5',\
+    title: 'Caso 5: Accidente con Lej\'eda',\
+    difficulty: 'Media',\
+    description: 'Un auxiliar de limpieza confunde una botella de agua con lej\'eda diluida que estaba sin etiquetar y le da un trago por error.',\
+    questions: [\
+      \{\
+        text: 'El auxiliar comienza a quejarse de un fuerte ardor en la boca y garganta. \'bfCu\'e1l es tu primera acci\'f3n?',\
+        options: [\
+          \{ text: 'Le meto los dedos en la boca para provocarle el v\'f3mito inmediatamente.', isCorrect: false, feedback: '\'a1Peligro! Provocar el v\'f3mito con sustancias corrosivas da\'f1ar\'e1 el es\'f3fago por segunda vez en el trayecto de salida.' \},\
+          \{ text: 'No provocar el v\'f3mito bajo ning\'fan concepto, recopilar informaci\'f3n del producto y llamar al 112 / Toxicolog\'eda.', isCorrect: true, feedback: '\'a1Correcto! El v\'f3mito est\'e1 estrictamente contraindicado en ingesta de c\'e1usticos o corrosivos.' \},\
+          \{ text: 'Le doy de beber un litro de leche entera para neutralizar el \'e1cido.', isCorrect: false, feedback: 'Incorrecto. No se deben administrar l\'edquidos, comidas ni neutralizantes caseros sin indicaci\'f3n m\'e9dica expresa.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_6',\
+    title: 'Caso 6: Quemadura en Cocina',\
+    difficulty: 'F\'e1cil',\
+    description: 'Do\'f1a Pilar se quema el antebrazo con vapor caliente al destapar una olla grande en la cocina del centro.',\
+    questions: [\
+      \{\
+        text: 'La piel de Do\'f1a Pilar est\'e1 muy roja y comienzan a aparecer peque\'f1as ampollas. \'bfCu\'e1l es la primera medida de actuaci\'f3n?',\
+        options: [\
+          \{ text: 'Pincho las ampollas con una aguja desinfectada para drena el l\'edquido.', isCorrect: false, feedback: 'Incorrecto. Romper las ampollas rompe la barrera natural contra bacterias, facilitando una infecci\'f3n.' \},\
+          \{ text: 'Aplico abundante agua fresca del grifo sobre la herida de forma continua durante 15-20 minutos.', isCorrect: true, feedback: '\'a1Correcto! El agua fresca frena la progresi\'f3n de la quemadura t\'e9rmica.' \},\
+          \{ text: 'Le pongo pasta de dientes o mantequilla sobre la zona para calmar el dolor.', isCorrect: false, feedback: 'Incorrecto. Estas sustancias atrapan el calor y ensucian la herida, complicando la curaci\'f3n.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_7',\
+    title: 'Caso 7: Epistaxis Directa',\
+    difficulty: 'F\'e1cil',\
+    description: 'A Don Luis, residente hipertenso, le empieza a sangrar la nariz de forma abundante sin haber sufrido ning\'fan golpe.',\
+    questions: [\
+      \{\
+        text: '\'bfC\'f3mo debes colocar la cabeza de Don Luis para detener la hemorragia nasal?',\
+        options: [\
+          \{ text: 'Inclinada hacia atr\'e1s para que no manche la ropa.', isCorrect: false, feedback: 'Incorrecto. Inclinar la cabeza hacia atr\'e1s hace que la sangre baje por la faringe, pudiendo pasar al est\'f3mago y causar v\'f3mitos, o a la v\'eda a\'e9rea.' \},\
+          \{ text: 'Ligeramente inclinada hacia ADELANTE, presionando el ala de la fosa nasal contra el tabique durante 10 minutos.', isCorrect: true, feedback: '\'a1Correcto! Inclinar hacia delante drena la sangre y presionar detiene el sangrado de los vasos anteriores.' \},\
+          \{ text: 'Le tumbo boca arriba en la camilla inmediatamente.', isCorrect: false, feedback: 'Incorrecto. Tumbar a la v\'edctima boca arriba aumenta la presi\'f3n sangu\'ednea en la cabeza y favorece la degluci\'f3n de sangre.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_8',\
+    title: 'Caso 8: Herida Sangrante en el Brazo',\
+    difficulty: 'F\'e1cil',\
+    description: 'Do\'f1a Rosa sufre un corte profundo en el antebrazo con un vaso roto. Comienza a sangrar de forma continua y abundante.',\
+    questions: [\
+      \{\
+        text: '\'bfCu\'e1l es la primera maniobra t\'e9cnica que debes realizar para detener esta hemorragia externa?',\
+        options: [\
+          \{ text: 'Coloco un torniquete por encima del codo de inmediato.', isCorrect: false, feedback: 'Incorrecto. El torniquete es una medida de \'faltimo recurso para hemorragias masivas catastr\'f3ficas que no ceden con presi\'f3n.' \},\
+          \{ text: 'Aplico presi\'f3n directa sobre la herida con un ap\'f3sito o pa\'f1o limpio de forma continua durante al menos 10 minutos.', isCorrect: true, feedback: '\'a1Correcto! La presi\'f3n directa sobre el punto sangrante detiene la inmensa mayor\'eda de las hemorragias.' \},\
+          \{ text: 'Lavo la herida bajo el chorro de agua caliente durante 10 minutos.', isCorrect: false, feedback: 'Incorrecto. El agua caliente dilata los vasos y favorece el sangrado continuo.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_9',\
+    title: 'Caso 9: Golpe en la Cabeza (S\'edncope)',\
+    difficulty: 'Media',\
+    description: 'Don Andr\'e9s se marea, pierde el conocimiento brevemente y cae golpe\'e1ndose fuertemente la cabeza contra el suelo.',\
+    questions: [\
+      \{\
+        text: 'Don Andr\'e9s recupera la consciencia a los pocos segundos, pero est\'e1 desorientado y quej\'e1ndose de dolor en el cuello. \'bfC\'f3mo debes actuar?',\
+        options: [\
+          \{ text: 'Le ayudo a incorporarse despacio y le siento en una silla c\'f3moda.', isCorrect: false, feedback: 'Incorrecto. Tras un golpe en la cabeza con dolor en el cuello, hay sospecha de lesi\'f3n cervical. No se debe mover.' \},\
+          \{ text: 'Le mantengo inm\'f3vil en el suelo, alineado, evitando cualquier rotaci\'f3n de su cabeza, y llamo al 112.', isCorrect: true, feedback: '\'a1Correcto! La inmovilizaci\'f3n cervical manual en bloque evita da\'f1os medulares irreversibles.' \},\
+          \{ text: 'Le realizo masajes suaves en el cuello para relajar la musculatura.', isCorrect: false, feedback: 'Incorrecto. Manipular el cuello ante sospecha de lesi\'f3n cervical est\'e1 estrictamente contraindicado.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_10',\
+    title: 'Caso 10: Salpicadura en el Ojo',\
+    difficulty: 'F\'e1cil',\
+    description: 'Durante la desinfecci\'f3n de una habitaci\'f3n, salpica un poco de desengrasante concentrado en el ojo izquierdo de un compa\'f1ero.',\
+    questions: [\
+      \{\
+        text: 'El compa\'f1ero tiene el ojo muy rojo y no puede abrirlo del dolor. \'bfC\'f3mo act\'faas?',\
+        options: [\
+          \{ text: 'Le aplico colirio calmante que encuentro en el botiqu\'edn.', isCorrect: false, feedback: 'Incorrecto. Nunca apliques medicamentos o colirios sin indicaci\'f3n facultativa ante una agresi\'f3n qu\'edmica.' \},\
+          \{ text: 'Lavo el ojo afectado con agua abundante o suero fisiol\'f3gico a chorro suave durante al menos 15 minutos, manteniendo los p\'e1rpados abiertos.', isCorrect: true, feedback: '\'a1Correcto! El lavado ocular prolongado neutraliza el pH qu\'edmico por arrastre mec\'e1nico.' \},\
+          \{ text: 'Le tapo el ojo con un parche seco para que descanse.', isCorrect: false, feedback: 'Incorrecto. Taparlo de inmediato sin lavar previamente dejar\'e1 el agente qu\'edmico actuando sobre la c\'f3rnea.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_11',\
+    title: 'Caso 11: Convulsi\'f3n Epil\'e9ptica',\
+    difficulty: 'Media',\
+    description: 'Un usuario con antecedentes de epilepsia comienza a convulsionar de forma generalizada en el suelo de la sala com\'fan.',\
+    questions: [\
+      \{\
+        text: 'El usuario realiza movimientos espasm\'f3dicos violentos. \'bfCu\'e1l es tu primera medida de seguridad?',\
+        options: [\
+          \{ text: 'Sujeto sus brazos y piernas con fuerza para detener las sacudidas.', isCorrect: false, feedback: 'Incorrecto. Intentar frenar las convulsiones a la fuerza puede causar fracturas o desgarros musculares.' \},\
+          \{ text: 'Retiro los objetos cercanos con los que pueda golpearse, coloco algo blando bajo su cabeza y nunca introduzco nada en su boca.', isCorrect: true, feedback: '\'a1Correcto! Debes protegerle de golpes directos y mantener la v\'eda a\'e9rea libre de obstrucciones manuales.' \},\
+          \{ text: 'Le meto una cuchara en la boca para evitar que se trague la lengua.', isCorrect: false, feedback: '\'a1Peligro! La lengua no se puede tragar f\'edsica o anat\'f3micamente. Meter objetos puede romperle los dientes o causar asfixia.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_12',\
+    title: 'Caso 12: Hipoglucemia en Diab\'e9tico',\
+    difficulty: 'F\'e1cil',\
+    description: 'Don Tom\'e1s, usuario diab\'e9tico insulino-dependiente, comienza a sudar fr\'edo, tiembla y est\'e1 muy confuso tras realizar una actividad f\'edsica.',\
+    questions: [\
+      \{\
+        text: 'Don Tom\'e1s est\'e1 consciente y puede tragar con normalidad. \'bfQu\'e9 debes hacer?',\
+        options: [\
+          \{ text: 'Le administro de inmediato agua con az\'facar, un zumo o una bebida azucarada.', isCorrect: true, feedback: '\'a1Correcto! En hipoglucemias leves con paciente consciente, la ingesta r\'e1pida de carbohidratos simples eleva la glucemia.' \},\
+          \{ text: 'Le inyecto insulina de inmediato.', isCorrect: false, feedback: '\'a1Peligro! La insulina disminuye a\'fan m\'e1s los niveles de az\'facar, lo que podr\'eda provocar un coma hipogluc\'e9mico mortal.' \},\
+          \{ text: 'Le dejo descansar tumbado en la cama boca arriba.', isCorrect: false, feedback: 'Incorrecto. Dejarle solo boca arriba puede hacer que pierda la consciencia y sufra una broncoaspiraci\'f3n.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_13',\
+    title: 'Caso 13: Esguince de Tobillo',\
+    difficulty: 'F\'e1cil',\
+    description: 'Do\'f1a Mercedes pisa mal al bajar un escal\'f3n del jard\'edn y su tobillo izquierdo se tuerce bruscamente. Comienza a inflamarse.',\
+    questions: [\
+      \{\
+        text: 'Do\'f1a Mercedes no puede apoyar el pie. \'bfCu\'e1l es el tratamiento inicial adecuado?',\
+        options: [\
+          \{ text: 'Le aplico calor con una manta el\'e9ctrica para calmar el dolor.', isCorrect: false, feedback: 'Incorrecto. El calor aumenta la vasodilataci\'f3n y empeorar\'e1 la inflamaci\'f3n y el hematoma inicial.' \},\
+          \{ text: 'Aplico fr\'edo local indirecto, mantengo la zona en reposo absoluto, elevo el tobillo y coloco un vendaje de soporte.', isCorrect: true, feedback: '\'a1Correcto! El protocolo RICE (Reposo, Hielo, Compresi\'f3n, Elevaci\'f3n) disminuye el dolor y la inflamaci\'f3n.' \},\
+          \{ text: 'Le obligo a caminar despacio para que el tobillo no se quede r\'edgido.', isCorrect: false, feedback: 'Incorrecto. Forzar el apoyo puede agravar la distensi\'f3n de los ligamentos del tobillo.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_14',\
+    title: 'Caso 14: Congelaci\'f3n o Hipotermia Leve',\
+    difficulty: 'Media',\
+    description: 'Do\'f1a Clara, residente con demencia, sale al jard\'edn de noche en invierno sin abrigo. La encontr\'e1is tiritando intensamente y con las manos extremadamente fr\'edas.',\
+    questions: [\
+      \{\
+        text: '\'bfC\'f3mo procedes a recalentar a Do\'f1a Clara?',\
+        options: [\
+          \{ text: 'La meto en una ba\'f1era con agua muy caliente inmediatamente.', isCorrect: false, feedback: 'Incorrecto. Un recalentamiento excesivamente r\'e1pido causa vasodilataci\'f3n brusca y shock t\'e9rmico peligroso.' \},\
+          \{ text: 'La llevo a un ambiente c\'e1lido, le quito ropa h\'fameda si la hay, la abrigo con mantas y le ofrezco bebidas calientes azucaradas si puede tragar.', isCorrect: true, feedback: '\'a1Correcto! El calentamiento pasivo progresivo y el aporte cal\'f3rico oral son seguros.' \},\
+          \{ text: 'Le doy un trago de co\'f1ac para que entre en calor r\'e1pido.', isCorrect: false, feedback: 'Incorrecto. El alcohol dilata los vasos perif\'e9ricos, lo que provoca una p\'e9rdida de calor central corporal mayor.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_15',\
+    title: 'Caso 15: Quemadura Qu\'edmica por Lej\'eda en Piel',\
+    difficulty: 'Media',\
+    description: 'Durante la limpieza, se derrama lej\'eda industrial pura sobre la pierna descubierta de un residente.',\
+    questions: [\
+      \{\
+        text: 'El residente queja de dolor quemante. \'bfQu\'e9 haces de inmediato?',\
+        options: [\
+          \{ text: 'Aplico vinagre blanco sobre la zona para neutralizar el pH alcalino.', isCorrect: false, feedback: 'Incorrecto. Las reacciones de neutralizaci\'f3n qu\'edmica caseras liberan calor (reacci\'f3n exot\'e9rmica) que agravar\'e1 la quemadura.' \},\
+          \{ text: 'Lavo la pierna afectada con agua corriente abundante durante al menos 15-20 minutos, quitando la ropa mojada con el qu\'edmico.', isCorrect: true, feedback: '\'a1Correcto! El agua diluye y elimina el corrosivo de la piel sin generar reacciones t\'e9rmicas da\'f1inas.' \},\
+          \{ text: 'Cubro el derrame con talco para absorber el l\'edquido qu\'edmico.', isCorrect: false, feedback: 'Incorrecto. El talco formar\'e1 una pasta corrosiva que complicar\'e1 la descontaminaci\'f3n cut\'e1nea.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_16',\
+    title: 'Caso 16: Sospecha de Ictus (ACV)',\
+    difficulty: 'Dif\'edcil',\
+    description: 'Don Alberto, mientras desayuna, de repente no puede sostener la taza de caf\'e9 con su mano derecha y al hablar emite palabras inconexas.',\
+    questions: [\
+      \{\
+        text: 'Observas que Do\'f1a Carmen tiene adem\'e1s media sonrisa ca\'edda (par\'e1lisis facial). \'bfCu\'e1l es tu protocolo de actuaci\'f3n?',\
+        options: [\
+          \{ text: 'Le doy una aspirina por si es un infarto y espero a ver si mejora.', isCorrect: false, feedback: 'Incorrecto. Si el ictus es de tipo hemorr\'e1gico, la aspirina empeorar\'e1 el sangrado cerebral de forma fatal.' \},\
+          \{ text: 'Llamo de inmediato al 112 informando de "Sospecha de Ictus", anoto la hora exacta de inicio de s\'edntomas y mantengo al paciente tranquilo.', isCorrect: true, feedback: '\'a1Perfecto! El tiempo es cerebro. El c\'f3digo ictus requiere actuaci\'f3n especializada ultrarr\'e1pida.' \},\
+          \{ text: 'Le acuesto boca abajo para que descanse la par\'e1lisis.', isCorrect: false, feedback: 'Incorrecto. Acostar boca abajo dificulta la respiraci\'f3n y el control neurol\'f3gico.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_17',\
+    title: 'Caso 17: Herida con Objeto Clavado',\
+    difficulty: 'Media',\
+    description: 'Don Joaqu\'edn tropieza y se clava un destornillador peque\'f1o en la palma de la mano durante un taller de manualidades.',\
+    questions: [\
+      \{\
+        text: 'El destornillador sigue clavado en su mano y sangra un poco por los bordes. \'bfQu\'e9 debes hacer?',\
+        options: [\
+          \{ text: 'Le arranco el destornillador de un tiro r\'e1pido para poder desinfectar la herida.', isCorrect: false, feedback: '\'a1Peligro! El objeto clavado puede estar haciendo efecto tap\'f3n sobre una arteria. Extraerlo puede causar una hemorragia masiva.' \},\
+          \{ text: 'No retirar el objeto, estabilizarlo con gasas y vendas para que no se mueva, y trasladar urgentemente a un hospital.', isCorrect: true, feedback: '\'a1Correcto! El objeto clavado solo debe ser extra\'eddo bajo condiciones quir\'fargicas controladas.' \},\
+          \{ text: 'Echo alcohol puro dentro del canal para evitar infecciones.', isCorrect: false, feedback: 'Incorrecto. El alcohol destruye los tejidos viables de la herida profunda y causa dolor extremo innecesario.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_18',\
+    title: 'Caso 18: Lipotimia (Desmayo com\'fan)',\
+    difficulty: 'F\'e1cil',\
+    description: 'Do\'f1a In\'e9s se marea debido al calor en la capilla de la residencia y cae al suelo desmayada.',\
+    questions: [\
+      \{\
+        text: 'Do\'f1a In\'e9s respira perfectamente pero sigue inconsciente. \'bfQu\'e9 medida tomas para favorecer su recuperaci\'f3n?',\
+        options: [\
+          \{ text: 'Le elevo las piernas a unos 45 grados sobre el nivel del suelo (posici\'f3n de Trendelenburg).', isCorrect: true, feedback: '\'a1Correcto! Elevar las piernas facilita el retorno venoso de sangre al cerebro acelerando la recuperaci\'f3n.' \},\
+          \{ text: 'La siento en un banco y le muevo la cabeza con fuerza.', isCorrect: false, feedback: 'Incorrecto. Sentar a una v\'edctima de lipotimia dificulta el flujo sangu\'edneo cerebral necesario para que recupere la consciencia.' \},\
+          \{ text: 'Le doy agua con az\'facar introduci\'e9ndola poco a poco en su boca.', isCorrect: false, feedback: '\'a1Peligro! Nunca administres l\'edquidos ni alimentos a una persona inconsciente debido al riesgo extremo de asfixia por aspiraci\'f3n.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_19',\
+    title: 'Caso 19: Picadura de Avispa con Reacci\'f3n Al\'e9rgica',\
+    difficulty: 'Media',\
+    description: 'Una avispa pica a Don Mateo en el jard\'edn. En pocos minutos, empieza a hincharse su cara, respira con dificultad y aparecen ronchas rojas en todo su cuerpo.',\
+    questions: [\
+      \{\
+        text: '\'bfQu\'e9 cuadro cl\'ednico sospechas que est\'e1 sufriendo Don Mateo?',\
+        options: [\
+          \{ text: 'Una indigesti\'f3n aguda por la comida.', isCorrect: false, feedback: 'Incorrecto. Los s\'edntomas cut\'e1neos y respiratorios tras la picadura apuntan a alergia severa.' \},\
+          \{ text: 'Un shock anafil\'e1ctico (reacci\'f3n al\'e9rgica grave), que requiere llamada urgente al 112 y uso de autoinyector de adrenalina si dispone de ella.', isCorrect: true, feedback: '\'a1Correcto! La anafilaxia compromete la v\'eda a\'e9rea por edema de glotis de forma muy r\'e1pida.' \},\
+          \{ text: 'Una simple reacci\'f3n local inflamatoria.', isCorrect: false, feedback: 'Incorrecto. La afectaci\'f3n generalizada (dificultad respiratoria, ronchas por todo el cuerpo) define una reacci\'f3n sist\'e9mica grave.' \}\
+        ]\
+      \}\
+    ]\
+  \},\
+  \{\
+    id: 'sim_20',\
+    title: 'Caso 20: Fractura Abierta',\
+    difficulty: 'Dif\'edcil',\
+    description: 'Un usuario se cae de la cama y presenta una fractura abierta en el brazo izquierdo; el hueso asoma a trav\'e9s de la piel y sangra abundantemente.',\
+    questions: [\
+      \{\
+        text: '\'bfC\'f3mo debes manejar esta herida tan compleja?',\
+        options: [\
+          \{ text: 'Trato de empujar el hueso hacia dentro de la piel para protegerlo.', isCorrect: false, feedback: '\'a1Peligro absoluto! Introducir el hueso infectar\'e1 gravemente los tejidos profundos y da\'f1ar\'e1 nervios/vasos sangu\'edneos.' \},\
+          \{ text: 'Cubro la herida con ap\'f3sitos est\'e9riles h\'famedos sin presionar el hueso, realizo presi\'f3n lateral suave para contener la hemorragia, inmovilizo el brazo y aviso al 112.', isCorrect: true, feedback: '\'a1Correcto! Se debe proteger la zona de contaminaci\'f3n externa sin manipular el hueso expuesto.' \},\
+          \{ text: 'Echo polvos desinfectantes directamente sobre el hueso expuesto.', isCorrect: false, feedback: 'Incorrecto. No se aplican polvos ni pomadas sobre heridas abiertas y complejas.' \}\
+        ]\
+      \}\
+    ]\
+  \}\
+];\
+\
+// --- JUEGO INTERACTIVO AMPLIADO A 20 PREGUNTAS DE VERDADERO O FALSO ---\
+\
+const TRUE_FALSE_GAME = [\
+  \{ statement: "Se debe aplicar pasta de dientes sobre una quemadura para aliviar el dolor r\'e1pidamente.", isTrue: false, feedback: "\'a1FALSO! La pasta de dientes encierra el calor de la quemadura, ensucia la herida y favorece infecciones. Solo se debe enfriar con agua fresca." \},\
+  \{ statement: "Si te sangra la nariz, debes echar la cabeza hacia atr\'e1s para detener el flujo.", isTrue: false, feedback: "\'a1FALSO! Echar la cabeza hacia atr\'e1s provoca que la sangre descienda por el es\'f3fago, lo que puede inducir v\'f3mitos graves o asfixia. Hay que inclinar la cabeza hacia delante." \},\
+  \{ statement: "NUNCA se debe provocar el v\'f3mito si se ingiere un producto corrosivo como la lej\'eda.", isTrue: true, feedback: "\'a1VERDADERO! Provocar el v\'f3mito quemar\'eda el es\'f3fago por segunda vez. Solo se debe llamar a Toxicolog\'eda (91 562 04 20)." \},\
+  \{ statement: "La lengua se puede tragar durante un ataque epil\'e9ptico y obstruir la respiraci\'f3n.", isTrue: false, feedback: "\'a1FALSO! Anat\'f3micamente es imposible tragarse la lengua. Lo que obstruye la respiraci\'f3n es la p\'e9rdida de tono muscular. Se soluciona colocando a la v\'edctima de lado en PLS." \},\
+  \{ statement: "Si una gasa se empapa de sangre controlando una hemorragia, se debe retirar para poner una limpia.", isTrue: false, feedback: "\'a1FALSO! Si la retiras, arrancar\'e1s los co\'e1gulos de fibrina que se est\'e1n formando y sangrar\'e1 m\'e1s. A\'f1ade ap\'f3sitos nuevos encima." \},\
+  \{ statement: "Ante un atragantamiento leve donde la v\'edctima tose fuerte, debes darle palmadas en la espalda.", isTrue: false, feedback: "\'a1FALSO! Si la v\'edctima tose con fuerza, el paso de aire es suficiente. Dar golpes puede desplazar el objeto bloqueando la v\'eda a\'e9rea por completo." \},\
+  \{ statement: "No se debe aplicar hielo directamente sobre la piel para tratar un golpe o contusi\'f3n.", isTrue: true, feedback: "\'a1VERDADERO! El hielo directo puede quemar los tejidos por congelaci\'f3n. Siempre se debe envolver en un pa\'f1o o toalla." \},\
+  \{ statement: "El primer paso de la conducta PAS es siempre llamar por tel\'e9fono al 112.", isTrue: false, feedback: "\'a1FALSO! El primer paso es PROTEGER (asegurar el entorno para evitar nuevos accidentes). El segundo paso es ALERTAR (llamar al 112)." \},\
+  \{ statement: "En caso de luxaci\'f3n de una articulaci\'f3n, el socorrista debe intentar colocar el miembro en su sitio.", isTrue: false, feedback: "\'a1FALSO! Recolocar una luxaci\'f3n sin estudios radiol\'f3gicos previos puede seccionar vasos, nervios o provocar fracturas." \},\
+  \{ statement: "Si una persona sufre hipotermia, debemos darle alcohol de inmediato para que entre en calor.", isTrue: false, feedback: "\'a1FALSO! El alcohol produce vasodilataci\'f3n perif\'e9rica r\'e1pida, lo que acelera la p\'e9rdida de temperatura interna." \},\
+  \{ statement: "La maniobra de Heimlich se puede aplicar en un beb\'e9 menor de un a\'f1o.", isTrue: false, feedback: "\'a1FALSO! En beb\'e9s menores de un a\'f1o las compresiones abdominales pueden da\'f1ar \'f3rganos internos. Se usan golpes interescapulares y compresiones tor\'e1cicas." \},\
+  \{ statement: "Para evaluar la respiraci\'f3n, la t\'e9cnica del socorrista debe limitarse a mirar si se eleva el t\'f3rax.", isTrue: false, feedback: "\'a1FALSO! Debes aplicar la t\'e9cnica VER (movimiento tor\'e1cico), O\'cdR (flujo de aire en tu o\'eddo) y SENTIR (el aliento c\'e1lido en tu mejilla)." \},\
+  \{ statement: "El alcohol de 96\'ba no debe verterse directamente sobre una herida abierta sangrante.", isTrue: true, feedback: "\'a1VERDADERO! El alcohol quema los bordes de la herida celular y retrasa de forma dr\'e1stica la cicatrizaci\'f3n natural." \},\
+  \{ statement: "La posici\'f3n de Trendelenburg (elevar las piernas) es de gran utilidad ante un desmayo leve o lipotimia.", isTrue: true, feedback: "\'a1VERDADERO! Favorece el retorno de sangre al cerebro de forma r\'e1pida." \},\
+  \{ statement: "Las quemaduras qu\'edmicas producidas por corrosivos se limpian aplicando un \'e1cido suave como vinagre.", isTrue: false, feedback: "\'a1FALSO! La neutralizaci\'f3n \'e1cida libera una gran reacci\'f3n de calor que agrava la quemadura. Solo se lava con agua continua." \},\
+  \{ statement: "Un torniquete realizado debe aflojarse cada 10 minutos para que el miembro respire.", isTrue: false, feedback: "\'a1FALSO! Aflojar el torniquete puede provocar la liberaci\'f3n masiva de toxinas al torrente o reanudar una hemorragia mortal. No se retira hasta llegar al hospital." \},\
+  \{ statement: "La RCP en adultos debe realizarse r\'edgidamente con los brazos perpendiculares al t\'f3rax y codos rectos.", isTrue: true, feedback: "\'a1VERDADERO! Esto permite usar el peso de tu propio cuerpo para ejercer la fuerza necesaria en el masaje card\'edaco." \},\
+  \{ statement: "Ante un traumatismo ocular, lo correcto es presionar firmemente el globo con un ap\'f3sito limpio.", isTrue: false, feedback: "\'a1FALSO! Presionar el ojo puede agravar la lesi\'f3n interna o provocar p\'e9rdida de humor v\'edtreo. Se cubre suavemente sin apretar." \},\
+  \{ statement: "Una fractura abierta se caracteriza porque el hueso roto desgarra la piel y queda expuesto al exterior.", isTrue: true, feedback: "\'a1VERDADERO! Presenta un alt\'edsimo riesgo de hemorragia y de posterior infecci\'f3n profunda del hueso." \},\
+  \{ statement: "La ventilaci\'f3n boca a boca requiere que pinces la nariz de la v\'edctima con tus dedos para evitar fugas de aire.", isTrue: true, feedback: "\'a1VERDADERO! Si no pinzas la nariz, el aire insuflado se escapar\'e1 por all\'ed en lugar de llegar a los pulmones." \}\
+];\
+\
+// --- BANCO EXPANDIDO A 20 PREGUNTAS GENERALES TIPO TEST ---\
+\
+const GENERAL_QUIZ = [\
+  \{ question: "\'bfQu\'e9 ratio de compresiones y ventilaciones se aplica en la RCP b\'e1sica de un adulto?", options: ["15 compresiones y 2 ventilaciones.", "30 compresiones y 2 ventilaciones.", "30 compresiones y 5 ventilaciones."], correctIndex: 1, feedback: "El ratio universal establecido por las gu\'edas del ERC es de 30 compresiones por cada 2 ventilaciones de rescate de forma continua." \},\
+  \{ question: "\'bfCu\'e1nto tiempo como m\'e1ximo debemos dedicar a comprobar si una persona inconsciente respira?", options: ["5 segundos.", "10 segundos.", "20 segundos."], correctIndex: 1, feedback: "La evaluaci\'f3n de la respiraci\'f3n (Ver, O\'edr, Sentir) debe durar un m\'e1ximo de 10 segundos para no retrasar las compresiones vitales." \},\
+  \{ question: "En caso de atragantamiento severo con v\'edctima consciente, \'bfcu\'e1l es la secuencia correcta de actuaci\'f3n?", options: ["5 compresiones abdominales y luego 5 golpes en la espalda.", "5 golpes interescapulares en la espalda y luego 5 compresiones abdominales.", "Iniciar RCP directamente."], correctIndex: 1, feedback: "El protocolo de OVACE marca dar primero 5 golpes interescapulares y, si no funciona, realizar 5 compresiones abdominales." \},\
+  \{ question: "\'bfQu\'e9 es lo primero que debes hacer al recibir un desfibrilador (DESA) en el lugar del accidente?", options: ["Colocar los parches en el pecho.", "Encender el aparato.", "Secar el pecho de la v\'edctima."], correctIndex: 1, feedback: "Encender el DESA es siempre el primer paso, ya que el aparato guiar\'e1 al socorrista de forma inmediata mediante instrucciones de voz claras." \},\
+  \{ question: "Ante sospecha de lesi\'f3n medular, \'bfc\'f3mo se debe mover a la v\'edctima?", options: ["No se le debe mover de ninguna forma salvo peligro de muerte inminente.", "Sent\'e1ndola despacio.", "Gir\'e1ndole solo la cabeza para que respire mejor."], correctIndex: 0, feedback: "En lesiones de columna, el movimiento inapropiado puede seccionar la m\'e9dula espinal. La regla de oro es mantenerla inm\'f3vil en bloque." \},\
+  \{ question: "\'bfQu\'e9 n\'famero telef\'f3nico directo atiende consultas urgentes de intoxicaciones en Espa\'f1a?", options: ["061", "91 562 04 20", "112"], correctIndex: 1, feedback: "El n\'famero 91 562 04 20 pertenece al Servicio de Informaci\'f3n Toxicol\'f3gica del Instituto Nacional de Toxicolog\'eda, disponible las 24 horas." \},\
+  \{ question: "\'bfCu\'e1l es el protocolo de reanimaci\'f3n recomendado si se dispone de dos socorristas formados en un adulto?", options: ["Rotar las funciones cada 5 minutos.", "Hacer 15 compresiones y 2 ventilaciones.", "Continuar con 30 compresiones y 2 ventilaciones, relev\'e1ndose en el masaje cada 2 minutos para evitar fatiga."], correctIndex: 2, feedback: "Se mantiene el ratio 30:2, relev\'e1ndose en las compresiones cada 2 minutos o 5 ciclos para evitar el cansancio que reduce la calidad." \},\
+  \{ question: "\'bfC\'f3mo se debe lavar una quemadura por \'e1cido sulf\'farico concentrado?", options: ["Ba\'f1arla en agua fr\'eda de inmediato a chorro suave durante al menos 15-20 minutos.", "Echar vinagre para neutralizar.", "Frotar con una toalla h\'fameda."], correctIndex: 0, feedback: "La norma general exige el arrastre mec\'e1nico continuo con agua a chorro suave y constante durante 15 a 20 minutos." \},\
+  \{ question: "\'bfQu\'e9 posici\'f3n de seguridad se utiliza si la v\'edctima inconsciente que respira est\'e1 embarazada?", options: ["Posici\'f3n Lateral de Seguridad sobre su lado derecho.", "Posici\'f3n Lateral de Seguridad sobre su lado izquierdo.", "Posici\'f3n de Trendelenburg."], correctIndex: 1, feedback: "En embarazadas se rota hacia el lado izquierdo para evitar que el peso del \'fatero comprima la vena cava inferior y reduzca el retorno de sangre." \},\
+  \{ question: "\'bfQu\'e9 material del botiqu\'edn es de un solo uso por motivos de higiene estricta?", options: ["Tijeras de bot\'f3n.", "Guantes desechables de nitrilo.", "Pinzas de disecci\'f3n."], correctIndex: 1, feedback: "Los guantes deben ser de un solo uso y cambiarse entre pacientes para evitar contagios de pat\'f3genos." \},\
+  \{ question: "\'bfQu\'e9 se debe hacer si Do\'f1a Juana, diab\'e9tica, sufre un desmayo y pierde la consciencia por hipoglucemia?", options: ["Introducirle terrones de az\'facar bajo la lengua.", "Colocarla de lado (PLS) y llamar inmediatamente al 112.", "Inyectarle insulina."], correctIndex: 1, feedback: "NUNCA introduzcas l\'edquidos ni alimentos en la boca de un inconsciente (riesgo de asfixia). Coloca en PLS y llama al 112." \},\
+  \{ question: "\'bfCu\'e1l es el ritmo adecuado de compresiones tor\'e1cicas en una RCP de adulto?", options: ["60 a 80 por minuto.", "100 a 120 por minuto.", "M\'e1s de 140 por minuto."], correctIndex: 1, feedback: "Se debe presionar a un ritmo constante de entre 100 y 120 compresiones por minuto (ej. al ritmo de 'Stayin' Alive')." \},\
+  \{ question: "En un residente mayor con sospecha de fractura de f\'e9mur, \'bfqu\'e9 maniobra se proh\'edbe?", options: ["Mover la pierna o intentar alinear el hueso.", "Mantener caliente a la v\'edctima.", "Llamar a emergencias."], correctIndex: 0, feedback: "Intentar traccionar o alinear una fractura de f\'e9mur/cadera sin herramientas cl\'ednicas y radiograf\'edas previas es extremadamente peligroso." \},\
+  \{ question: "\'bfQu\'e9 significa la 'A' dentro del protocolo PAS?", options: ["Acercarse con precauci\'f3n.", "Alertar a emergencias (112).", "Administrar primeros auxilios."], correctIndex: 1, feedback: "La 'A' significa ALERTAR. Exige avisar con precisi\'f3n y rapidez a los servicios sanitarios." \},\
+  \{ question: "\'bfCu\'e1l es el principal riesgo de soplar con demasiada fuerza en las ventilaciones de RCP?", options: ["Provocar hiperventilaci\'f3n en el reanimador.", "Que el aire entre en el est\'f3mago de la v\'edctima (insuflaci\'f3n g\'e1strica) provocando v\'f3mitos.", "Romper las costillas."], correctIndex: 1, feedback: "Insuflar con exceso de presi\'f3n desv\'eda el aire hacia el es\'f3fago, llenando el est\'f3mago y provocando el v\'f3mito que obstruye las v\'edas a\'e9reas." \},\
+  \{ question: "\'bfQu\'e9 actuaci\'f3n es correcta si una quemadura presenta ropa pegada a la piel?", options: ["Arrancar la ropa r\'e1pido.", "Recortar la ropa alrededor de la zona afectada, dejando la parte adherida intacta, y aplicar agua corriente.", "No aplicar agua en absoluto."], correctIndex: 1, feedback: "No arranques nunca la tela pegada a la piel quemada, recorta alrededor y enfr\'eda la zona con abundante agua." \},\
+  \{ question: "\'bfQu\'e9 maniobra se aplica ante un atragantamiento leve donde el residente tose fuertemente?", options: ["Golpes fuertes en la espalda.", "Compresiones en el abdomen.", "Animar a toser de forma continua."], correctIndex: 2, feedback: "Si la tos es fuerte y eficaz, no se interviene f\'edsicamente; solo se anima a toser." \},\
+  \{ question: "\'bfC\'f3mo se debe actuar ante una persona que convulsiona por un ataque epil\'e9ptico?", options: ["Sujetarle r\'edgidamente para evitar que se mueva.", "Introducirle un pa\'f1uelo en la boca.", "Retirar objetos peligrosos a su alrededor y proteger su cabeza con algo blando."], correctIndex: 2, feedback: "La prioridad es evitar traumatismos secundarios despejando la zona y protegiendo el cr\'e1neo de golpes violentos." \},\
+  \{ question: "\'bfQu\'e9 se debe sospechar ante un usuario mayor que de repente tiene par\'e1lisis facial y dificultad para hablar?", options: ["Una simple bajada de tensi\'f3n.", "Un accidente cerebrovascular (Ictus).", "Un ataque de ansiedad."], correctIndex: 1, feedback: "La par\'e1lisis facial, la p\'e9rdida de fuerza en un brazo y la alteraci\'f3n del habla definen una sospecha urgente de Ictus." \},\
+  \{ question: "\'bfQu\'e9 elemento del botiqu\'edn profesional se emplea para limpiar y desinfectar la piel sana antes de curar?", options: ["Alcohol puro de 96\'ba directamente en la herida abierta.", "Antis\'e9pticos cut\'e1neos como la clorhexidina acuosa sobre los bordes.", "Pomada con antibi\'f3tico."], correctIndex: 1, feedback: "La clorhexidina acuosa es el antis\'e9ptico id\'f3neo para aplicar en piel sana y bordes, sin quemar las c\'e9lulas de la herida profunda." \}\
+];\
+\
+// --- VIDEOTECA FORMATIVA CON ENLACES DE YOUTUBE REALES ---\
+\
+const MEDIA = [\
+  \{ \
+    id: 'v1', \
+    title: 'Maniobra de RCP B\'e1sica y DESA Oficial', \
+    duration: '3:15', \
+    color: 'from-red-500 to-red-700',\
+    embedUrl: 'https://www.youtube.com/embed/jZ_EemH2g0M?enablejsapi=1&rel=0', // V\'eddeos formativos enlazables oficiales\
+    fallbackSteps: [\
+      \{ step: "1. Comprobar consciencia y respiraci\'f3n (maniobra frente-ment\'f3n).", desc: "Arrod\'edllate al lado de la v\'edctima, h\'e1blale y sac\'fadele suavemente los hombros." \},\
+      \{ step: "2. Descubrir el pecho del paciente y colocar el tal\'f3n de una mano.", desc: "Sit\'faa el tal\'f3n de tu mano dominante en el centro exacto del t\'f3rax (estern\'f3n) entrelazando tus dedos." \},\
+      \{ step: "3. Iniciar compresiones en\'e9rgicas (ritmo 100-120/min).", desc: "Mant\'e9n tus brazos r\'edgidamente extendidos y realiza compresiones hundiendo el t\'f3rax de 5 a 6 cm." \},\
+      \{ step: "4. Realizar ventilaciones seguras de rescate (ratio 30:2).", desc: "Pinza la nariz del usuario, sella tus labios alrededor de su boca e introduce aire suavemente." \},\
+      \{ step: "5. Encender y conectar el DESA en cuanto est\'e9 disponible.", desc: "Sigue las instrucciones de voz. Aseg\'farate de apartarte de la v\'edctima mientras analiza o descarga." \}\
+    ],\
+    svgPreview: (\
+      <svg viewBox="0 0 120 80" className="w-full h-full text-white opacity-85">\
+        <rect x="10" y="10" width="100" height="60" rx="6" fill="#1e293b" />\
+        <circle cx="60" cy="40" r="14" fill="#ef4444" className="animate-pulse" />\
+        <path d="M54,40 L66,40 M60,34 L60,46" stroke="white" strokeWidth="3" strokeLinecap="round" />\
+        <path d="M20,60 L40,60 M80,60 L100,60" stroke="#64748b" strokeWidth="2" />\
+      </svg>\
+    )\
+  \},\
+  \{ \
+    id: 'v2', \
+    title: 'Atragantamiento y Maniobra de Heimlich', \
+    duration: '2:10', \
+    color: 'from-teal-500 to-teal-700',\
+    embedUrl: 'https://www.youtube.com/embed/B_o84ZRFMIA?enablejsapi=1&rel=0',\
+    fallbackSteps: [\
+      \{ step: "1. Evaluar si la tos es ineficaz o nula (obstrucci\'f3n severa).", desc: "La v\'edctima no puede hablar ni toser ruidosamente y se lleva las manos al cuello." \},\
+      \{ step: "2. Colocar una mano en su pecho inclin\'e1ndolo hacia delante.", desc: "Sujeta firmemente al usuario para que no se caiga de bruces al aplicar la fuerza." \},\
+      \{ step: "3. Dar 5 golpes secos entre los om\'f3platos.", desc: "Utiliza el tal\'f3n de tu mano libre para dar golpes ascendentes r\'e1pidos y en\'e9rgicos." \},\
+      \{ step: "4. Si persiste la obstrucci\'f3n, realizar maniobra de Heimlich.", desc: "Abraza a la persona por detr\'e1s, sit\'faa tu pu\'f1o cerrado sobre su ombligo y tira de \'e9l con fuerza hacia adentro y arriba 5 veces." \}\
+    ],\
+    svgPreview: (\
+      <svg viewBox="0 0 120 80" className="w-full h-full text-white opacity-85">\
+        <rect x="10" y="10" width="100" height="60" rx="6" fill="#115e59" />\
+        <path d="M60,15 C45,15 35,25 35,45 L85,45 C85,25 75,15 60,15 Z" fill="#0d9488" />\
+        <circle cx="60" cy="30" r="10" fill="#38bdf8" />\
+        <path d="M45,35 L30,45 M75,35 L90,45" stroke="#38bdf8" strokeWidth="3" strokeLinecap="round" />\
+      </svg>\
+    )\
+  \},\
+  \{ \
+    id: 'v3', \
+    title: 'Posici\'f3n Lateral de Seguridad (PLS) ERC', \
+    duration: '1:50', \
+    color: 'from-yellow-500 to-yellow-700',\
+    embedUrl: 'https://www.youtube.com/embed/R-u-y6m-U1s?enablejsapi=1&rel=0',\
+    fallbackSteps: [\
+      \{ step: "1. Estirar el brazo m\'e1s cercano en \'e1ngulo recto.", desc: "Coloca el brazo del usuario perpendicular a su cuerpo con la palma mirando hacia arriba." \},\
+      \{ step: "2. Cruzar el brazo contrario sobre su pecho.", desc: "Lleva el dorso de su mano opuesta contra su mejilla contraria, sujet\'e1ndola firmemente." \},\
+      \{ step: "3. Flexionar la rodilla opuesta de la v\'edctima.", desc: "Levanta la pierna contraria del usuario apoyando su planta del pie en el suelo para hacer palanca." \},\
+      \{ step: "4. Rodar a la v\'edctima suavemente hacia tu posici\'f3n.", desc: "Tira de la rodilla flexionada para girar todo su cuerpo de lado, estabilizando su cabeza." \}\
+    ],\
+    svgPreview: (\
+      <svg viewBox="0 0 120 80" className="w-full h-full text-white opacity-85">\
+        <rect x="10" y="10" width="100" height="60" rx="6" fill="#854d0e" />\
+        <ellipse cx="60" cy="45" rx="35" ry="12" fill="#eab308" />\
+        <circle cx="35" cy="40" r="7" fill="#fef08a" />\
+      </svg>\
+    )\
+  \}\
+];\
+\
+// --- INFOGRAF\'cdAS Y MATERIALES DEL BOTIQU\'cdN EXPANDIDO ---\
+\
+const INFOGRAPHICS = [\
+  \{\
+    id: 'info_pas',\
+    title: 'Flujograma PAS (Conducta)',\
+    color: 'border-blue-200 bg-blue-50',\
+    steps: [\
+      \{ title: '1. PROTEGER', text: 'Entorno -> Socorrista -> Usuario. Asegura la escena de cualquier peligro antes de intervenir.' \},\
+      \{ title: '2. ALERTAR', text: 'Centralita de Emergencias 112. Habla con claridad e indica localizaci\'f3n e informaci\'f3n b\'e1sica del herido.' \},\
+      \{ title: '3. SOCORRER', text: 'Valoraci\'f3n primaria: Determina consciencia y respiraci\'f3n antes de actuar.' \}\
+    ]\
+  \},\
+  \{\
+    id: 'info_vital',\
+    title: 'Cadena de Supervivencia',\
+    color: 'border-red-200 bg-red-50',\
+    steps: [\
+      \{ title: 'Reconocimiento Precoz', text: 'Identifica la sospecha de PCR de forma ultrarr\'e1pida y avisa de inmediato.' \},\
+      \{ title: 'RCP B\'e1sica Temprana', text: 'Compresiones r\'edtmicas de alta calidad (30:2) para oxigenar los \'f3rganos.' \},\
+      \{ title: 'Desfibrilaci\'f3n Precoz', text: 'Aplica el DESA de inmediato en cuanto se halle disponible en la instituci\'f3n.' \},\
+      \{ title: 'Soporte Avanzado', text: 'Traslado y cuidados especializados de los servicios m\'e9dicos m\'f3viles.' \}\
+    ]\
+  \}\
+];\
+\
+const CABINET_ITEMS = [\
+  \{\
+    name: "C\'e1nulas de Guedel (V\'eda A\'e9rea)",\
+    desc: "Dispositivos de pl\'e1stico que impiden que la lengua de un usuario inconsciente caiga hacia atr\'e1s obstruyendo la laringe. Vital tener tallas variadas.",\
+    svg: (\
+      <svg viewBox="0 0 64 64" className="w-12 h-12 text-indigo-600">\
+        <path d="M16,16 C16,40 32,48 48,48 M16,16 L24,16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />\
+        <ellipse cx="48" cy="48" rx="4" ry="4" fill="currentColor" />\
+      </svg>\
+    )\
+  \},\
+  \{\
+    name: "Gasas est\'e9riles y Clorhexidina",\
+    desc: "Material de curaci\'f3n higi\'e9nica. La clorhexidina acuosa es el desinfectante de elecci\'f3n por no agredir las c\'e9lulas viables internas de la herida.",\
+    svg: (\
+      <svg viewBox="0 0 64 64" className="w-12 h-12 text-teal-600">\
+        <rect x="14" y="14" width="36" height="36" rx="4" fill="none" stroke="currentColor" strokeWidth="3" />\
+        <path d="M20,20 L44,20 M20,28 L44,28 M20,36 L44,36 M20,44 L44,44" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3,3" />\
+        <path d="M20,20 L20,44 M28,20 L28,44 M36,20 L36,44 M44,20 L44,44" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3,3" />\
+      </svg>\
+    )\
+  \},\
+  \{\
+    name: "Vendas de Crep\'e9 y Ap\'f3sitos",\
+    desc: "Vendas el\'e1sticas profesionales id\'f3neas para realizar vendajes compresivos estables o inmovilizaciones provisionales de articulaciones.",\
+    svg: (\
+      <svg viewBox="0 0 64 64" className="w-12 h-12 text-amber-600">\
+        <rect x="16" y="24" width="32" height="16" rx="3" fill="none" stroke="currentColor" strokeWidth="3" />\
+        <path d="M24,24 L24,40 M32,24 L32,40 M40,24 L40,40" stroke="currentColor" strokeWidth="1.5" />\
+      </svg>\
+    )\
+  \},\
+  \{\
+    name: "Tijeras de bot\'f3n (punta redonda)",\
+    desc: "Tijeras de trauma seguras para cortar ropa o vendajes r\'e1pidamente sin peligro de causar punciones o heridas al usuario dependiente.",\
+    svg: (\
+      <svg viewBox="0 0 64 64" className="w-12 h-12 text-blue-600">\
+        <path d="M20,40 C15,40 12,35 12,30 C12,25 15,20 20,20 C24,20 26,24 28,28 L38,18 L34,14 L36,12 L44,20 L42,22 L38,18 L30,30 C32,34 30,40 20,40 Z" fill="none" stroke="currentColor" strokeWidth="3" />\
+        <circle cx="20" cy="30" r="4" fill="currentColor" />\
+        <path d="M44,40 C39,40 36,35 36,30 C36,25 39,20 44,20 C48,20 50,24 52,28 L42,38 L44,40 Z" fill="none" stroke="currentColor" strokeWidth="3" />\
+        <circle cx="44" cy="30" r="4" fill="currentColor" />\
+      </svg>\
+    )\
+  \},\
+  \{\
+    name: "Guantes de Nitrilo est\'e9riles",\
+    desc: "Garantizan la m\'e1xima higiene e impiden la transmisi\'f3n cruzada de pat\'f3genos o bacterias entre el socorrista y el herido. Cambiar en cada cura.",\
+    svg: (\
+      <svg viewBox="0 0 64 64" className="w-12 h-12 text-purple-600">\
+        <path d="M32,48 C28,48 24,44 24,36 L24,24 C24,20 28,18 30,22 L30,12 C30,10 34,10 34,12 L34,22 L38,8 C38,6 42,6 42,8 L42,22 L46,12 C46,10 50,10 50,12 L50,24 L52,24 C54,24 56,28 54,34 L50,48 Z" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />\
+      </svg>\
+    )\
+  \}\
+];\
+\
+// --- COMPONENTE PRINCIPAL ---\
+\
+export default function App() \{\
+  const [activeTab, setActiveTab] = useState('home');\
+  const [selectedGuide, setSelectedGuide] = useState(null);\
+  \
+  // Estados para simulacros\
+  const [activeSimulation, setActiveSimulation] = useState(null);\
+  const [simState, setSimState] = useState(\{ qIndex: 0, score: 0, finished: false, feedback: null \});\
+  \
+  // Estados para juego Verdadero/Falso\
+  const [gameActive, setGameActive] = useState(false);\
+  const [gameIndex, setGameIndex] = useState(0);\
+  const [gameScore, setGameScore] = useState(0);\
+  const [gameFeedback, setGameFeedback] = useState(null);\
+  const [gameFinished, setGameFinished] = useState(false);\
+\
+  // Estados para cuestionario formal tipo test\
+  const [quizActive, setQuizActive] = useState(false);\
+  const [quizIndex, setQuizIndex] = useState(0);\
+  const [quizScore, setQuizScore] = useState(0);\
+  const [quizFeedback, setQuizFeedback] = useState(null);\
+  const [quizFinished, setQuizFinished] = useState(false);\
+\
+  // Estado para pesta\'f1a activa de recursos adicionales\
+  const [activeResourceTab, setActiveResourceTab] = useState('notes');\
+\
+  const [showSOS, setShowSOS] = useState(false);\
+  const [activeMedia, setActiveMedia] = useState(null);\
+  const [searchTerm, setSearchTerm] = useState("");\
+\
+  // B\'fasqueda inteligente de gu\'edas\
+  const filteredGuides = useMemo(() => \{\
+    if (!searchTerm) return GUIDES;\
+    const lowerSearch = searchTerm.toLowerCase();\
+    return GUIDES.filter(guide => \
+      guide.title.toLowerCase().includes(lowerSearch) ||\
+      guide.tags.some(tag => tag.includes(lowerSearch))\
+    );\
+  \}, [searchTerm]);\
+\
+  const handleTabChange = (tab) => \{\
+    setActiveTab(tab);\
+    setSelectedGuide(null);\
+    setActiveSimulation(null);\
+    setSimState(\{ qIndex: 0, score: 0, finished: false, feedback: null \});\
+    setActiveMedia(null);\
+    setSearchTerm("");\
+    resetGame();\
+    resetQuiz();\
+  \};\
+\
+  const resetGame = () => \{\
+    setGameActive(false);\
+    setGameIndex(0);\
+    setGameScore(0);\
+    setGameFeedback(null);\
+    setGameFinished(false);\
+  \};\
+\
+  const resetQuiz = () => \{\
+    setQuizActive(false);\
+    setQuizIndex(0);\
+    setQuizScore(0);\
+    setQuizFeedback(null);\
+    setQuizFinished(false);\
+  \};\
+\
+  // --- RENDERS ---\
+\
+  const renderHome = () => (\
+    <div className="space-y-6 animate-fadeIn pb-24">\
+      \{/* Cabecera Dashboard */\}\
+      <div className="bg-gradient-to-br from-blue-700 to-blue-900 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">\
+        <HeartPulse className="absolute -right-4 -bottom-4 w-40 h-40 text-blue-500 opacity-20" />\
+        <div className="relative z-10">\
+          <div className="flex items-center space-x-2 mb-2 opacity-80">\
+            <UserCheck className="w-5 h-5" />\
+            <span className="text-xs font-bold uppercase tracking-wider">Atenci\'f3n a la Dependencia</span>\
+          </div>\
+          <h2 className="text-3xl font-extrabold mb-2 leading-tight">Primeros Auxilios de Referencia</h2>\
+          <p className="text-blue-100 mb-6 text-sm">\
+            Unidad Did\'e1ctica 4: Respuesta inmediata ante emergencias en instituciones sociosanitarias.\
+          </p>\
+          <div className="flex space-x-3">\
+            <button onClick=\{() => handleTabChange('guides')\} className="bg-white text-blue-800 px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:bg-gray-50 transition flex-1 text-center">\
+              Manual Cl\'ednico\
+            </button>\
+            <button onClick=\{() => handleTabChange('simulations')\} className="bg-blue-600 border border-blue-400 text-white px-5 py-3 rounded-xl font-bold text-sm shadow-md hover:bg-blue-500 transition flex-1 text-center">\
+              Evaluaci\'f3n DUAL\
+            </button>\
+          </div>\
+        </div>\
+      </div>\
+\
+      \{/* Men\'fa de Juegos e interactivos */\}\
+      <div className="px-2 grid grid-cols-2 gap-4">\
+        <button \
+          onClick=\{() => \{ handleTabChange('simulations'); setGameActive(true); \}\}\
+          className="bg-teal-50 border border-teal-100 rounded-2xl p-4 text-left hover:shadow-md transition"\
+        >\
+          <div className="bg-teal-100 text-teal-700 p-2.5 rounded-xl w-fit mb-3">\
+            <HelpCircle className="w-6 h-6" />\
+          </div>\
+          <h4 className="font-extrabold text-gray-900 text-sm">Mitos vs Realidad</h4>\
+          <p className="text-xs text-teal-600 mt-1">Juego interactivo de 20 V o F</p>\
+        </button>\
+\
+        <button \
+          onClick=\{() => \{ handleTabChange('simulations'); setQuizActive(true); \}\}\
+          className="bg-purple-50 border border-purple-100 rounded-2xl p-4 text-left hover:shadow-md transition"\
+        >\
+          <div className="bg-purple-100 text-purple-700 p-2.5 rounded-xl w-fit mb-3">\
+            <Award className="w-6 h-6" />\
+          </div>\
+          <h4 className="font-extrabold text-gray-900 text-sm">Test de Examen</h4>\
+          <p className="text-xs text-purple-600 mt-1">Cuestionario con 20 preguntas</p>\
+        </button>\
+      </div>\
+\
+      \{/* Buscador R\'e1pido */\}\
+      <div className="px-2">\
+        <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-100 flex items-center">\
+          <Search className="w-5 h-5 text-gray-400 ml-2" />\
+          <input \
+            type="text" \
+            placeholder="Buscar protocolo... (ej. rcp, quemaduras, lejia)" \
+            className="w-full bg-transparent border-none focus:outline-none p-2 text-gray-700 text-sm"\
+            onFocus=\{() => handleTabChange('guides')\}\
+            onChange=\{(e) => setSearchTerm(e.target.value)\}\
+            value=\{searchTerm\}\
+          />\
+        </div>\
+      </div>\
+\
+      \{/* Dec\'e1logo */\}\
+      <div className="px-2">\
+        <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center">\
+          <Info className="w-5 h-5 mr-2 text-blue-600" />\
+          Dec\'e1logo de Actuaci\'f3n Sociosanitaria\
+        </h3>\
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">\
+          \{DECALOGO.map((rule, idx) => (\
+            <div key=\{idx\} className="flex items-start">\
+              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center text-xs font-bold mr-3 mt-0.5">\{idx + 1\}</span>\
+              <p className="text-sm text-gray-700 leading-snug">\{rule\}</p>\
+            </div>\
+          ))\}\
+        </div>\
+      </div>\
+    </div>\
+  );\
+\
+  const renderGuidesList = () => (\
+    <div className="space-y-4 pb-24 animate-fadeIn">\
+      \{/* Sub-pesta\'f1as dentro del Manual para Apuntes, Gu\'edas, vs Infograf\'edas/Materiales */\}\
+      <div className="flex border-b border-gray-200 px-1 overflow-x-auto">\
+        <button \
+          onClick=\{() => setActiveResourceTab('notes')\}\
+          className=\{`flex-1 py-3 px-2 text-center text-xs font-bold uppercase tracking-wider transition whitespace-nowrap $\{\
+            activeResourceTab === 'notes' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'\
+          \}`\}\
+        >\
+          <Clipboard className="w-3.5 h-3.5 inline-block mr-1" /> Apuntes Te\'f3ricos\
+        </button>\
+        <button \
+          onClick=\{() => setActiveResourceTab('infographics')\}\
+          className=\{`flex-1 py-3 px-2 text-center text-xs font-bold uppercase tracking-wider transition whitespace-nowrap $\{\
+            activeResourceTab === 'infographics' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'\
+          \}`\}\
+        >\
+          <Layers className="w-3.5 h-3.5 inline-block mr-1" /> Protocolos Cl\'ednicos\
+        </button>\
+        <button \
+          onClick=\{() => setActiveResourceTab('cabinet')\}\
+          className=\{`flex-1 py-3 px-2 text-center text-xs font-bold uppercase tracking-wider transition whitespace-nowrap $\{\
+            activeResourceTab === 'cabinet' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'\
+          \}`\}\
+        >\
+          <BriefcaseMedical className="w-3.5 h-3.5 inline-block mr-1" /> Botiqu\'edn Cl\'ednico\
+        </button>\
+      </div>\
+\
+      \{activeResourceTab === 'notes' && (\
+        <div className="px-2 space-y-4">\
+          <div>\
+            <h3 className="text-lg font-bold text-gray-800">Recursos y Apuntes Te\'f3ricos</h3>\
+            <p className="text-xs text-gray-500 mt-1">Repasa los conceptos esenciales de la Unidad Did\'e1ctica 4 para resolver dudas r\'e1pidamente.</p>\
+          </div>\
+          <div className="space-y-4">\
+            \{APUNTES.map((apunte, index) => (\
+              <div key=\{index\} className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">\
+                <h4 className="font-extrabold text-blue-900 text-sm mb-2">\{apunte.title\}</h4>\
+                <p className="text-xs text-gray-600 leading-relaxed">\{apunte.content\}</p>\
+              </div>\
+            ))\}\
+          </div>\
+        </div>\
+      )\}\
+\
+      \{activeResourceTab === 'infographics' && (\
+        <>\
+          <div className="px-2">\
+            <div className="bg-white p-2 rounded-2xl shadow-sm border border-gray-200 flex items-center">\
+              <Search className="w-5 h-5 text-blue-500 ml-2" />\
+              <input \
+                type="text" \
+                placeholder="Buscar protocolo del manual..." \
+                className="w-full bg-transparent border-none focus:outline-none p-2 text-gray-700 text-sm"\
+                onChange=\{(e) => setSearchTerm(e.target.value)\}\
+                value=\{searchTerm\}\
+              />\
+            </div>\
+          </div>\
+\
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-2">\
+            \{filteredGuides.length > 0 ? (\
+              filteredGuides.map(guide => (\
+                <button\
+                  key=\{guide.id\}\
+                  onClick=\{() => setSelectedGuide(guide)\}\
+                  className="flex items-center p-4 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-blue-200 transition text-left group"\
+                >\
+                  <div className=\{`p-4 rounded-xl $\{guide.color\} mr-4 transition-transform group-hover:scale-105`\}>\
+                    \{guide.icon\}\
+                  </div>\
+                  <div>\
+                    <h3 className="font-bold text-gray-800 text-sm leading-tight">\{guide.title\}</h3>\
+                    <p className="text-xs text-blue-600 font-medium mt-1">Ver protocolo detallado \uc0\u8594 </p>\
+                  </div>\
+                </button>\
+              ))\
+            ) : (\
+              <div className="text-center p-8 text-gray-500 w-full col-span-full">\
+                No se encontraron gu\'edas para "\{searchTerm\}". Prueba con otras palabras clave.\
+              </div>\
+            )\}\
+          </div>\
+\
+          \{/* Infograf\'edas est\'e1ticas integradas */\}\
+          <div className="px-2 space-y-4 pt-4">\
+            <h3 className="text-sm font-bold text-gray-800 flex items-center">\
+              <FileText className="w-4 h-4 mr-1.5 text-blue-500" /> Diagramas de Consulta R\'e1pida\
+            </h3>\
+            <div className="grid grid-cols-1 gap-4">\
+              \{INFOGRAPHICS.map(info => (\
+                <div key=\{info.id\} className=\{`p-5 rounded-2xl border $\{info.color\}`\}>\
+                  <h4 className="font-bold text-gray-900 text-xs mb-3">\{info.title\}</h4>\
+                  <div className="space-y-3">\
+                    \{info.steps.map((st, i) => (\
+                      <div key=\{i\} className="flex items-start text-xs">\
+                        <span className="w-5 h-5 bg-white text-gray-700 font-bold rounded-full flex items-center justify-center border mr-2 flex-shrink-0 text-[10px]">\{i+1\}</span>\
+                        <div>\
+                          <strong className="text-gray-900 text-xs">\{st.title\}: </strong>\
+                          <span className="text-gray-600 text-xs">\{st.text\}</span>\
+                        </div>\
+                      </div>\
+                    ))\}\
+                  </div>\
+                </div>\
+              ))\}\
+            </div>\
+          </div>\
+        </>\
+      )\}\
+\
+      \{activeResourceTab === 'cabinet' && (\
+        /* Render de Botiqu\'edn e Instrumental */\
+        <div className="px-2 space-y-6">\
+          <div>\
+            <h3 className="text-lg font-bold text-gray-800">El Botiqu\'edn del Centro Sociosanitario</h3>\
+            <p className="text-xs text-gray-500 mt-1">Materiales e instrumental de nivel cl\'ednico profesional exigidos en la Unidad Did\'e1ctica 4 para la actuaci\'f3n ante urgencias.</p>\
+          </div>\
+          <div className="space-y-4">\
+            \{CABINET_ITEMS.map((item, idx) => (\
+              <div key=\{idx\} className="bg-white p-5 rounded-3xl border border-gray-100 flex items-start space-x-4">\
+                <div className="bg-gray-50 p-2 rounded-2xl border border-gray-100 flex-shrink-0">\
+                  \{item.svg\}\
+                </div>\
+                <div className="space-y-1">\
+                  <h4 className="font-bold text-gray-950 text-sm">\{item.name\}</h4>\
+                  <p className="text-xs text-gray-600 leading-relaxed">\{item.desc\}</p>\
+                </div>\
+              </div>\
+            ))\}\
+          </div>\
+        </div>\
+      )\}\
+    </div>\
+  );\
+\
+  const renderGuideDetail = () => \{\
+    if (!selectedGuide) return null;\
+    return (\
+      <div className="pb-24 animate-fadeIn">\
+        <button \
+          onClick=\{() => setSelectedGuide(null)\}\
+          className="flex items-center text-gray-600 font-bold mb-4 bg-white px-4 py-2 rounded-xl shadow-sm w-fit hover:bg-gray-50"\
+        >\
+          <ArrowLeft className="w-5 h-5 mr-2" /> Atr\'e1s al manual\
+        </button>\
+        \
+        <div className="bg-white rounded-3xl shadow-md border border-gray-100 overflow-hidden">\
+          <div className=\{`$\{selectedGuide.color\} p-8 flex flex-col items-center text-center`\}>\
+            <div className="bg-white p-4 rounded-2xl shadow-sm mb-4">\
+               \{selectedGuide.icon\}\
+            </div>\
+            <h2 className="text-2xl font-extrabold text-gray-900">\{selectedGuide.title\}</h2>\
+          </div>\
+          \
+          <div className="p-6 md:p-8 space-y-8">\
+            \{selectedGuide.content.map((section, idx) => (\
+              <div key=\{idx\} className="relative">\
+                <div className="absolute left-0 top-0 bottom-0 w-1 bg-blue-500 rounded-full"></div>\
+                <div className="pl-6">\
+                  <h4 className="font-extrabold text-gray-900 text-lg mb-2">\{section.subtitle\}</h4>\
+                  <p className="text-gray-600 text-base leading-relaxed whitespace-pre-line">\{section.text\}</p>\
+                </div>\
+              </div>\
+            ))\}\
+          </div>\
+        </div>\
+      </div>\
+    );\
+  \};\
+\
+  // --- SECCI\'d3N DE EVALUACI\'d3N MULTI-MODO (SIMULACROS, TEST, VERDADERO/FALSO) ---\
+\
+  const renderSimulationsList = () => \{\
+    // Si el juego interactivo Verdadero/Falso est\'e1 activo\
+    if (gameActive) return renderTrueFalseGame();\
+\
+    // Si el test de examen formal est\'e1 activo\
+    if (quizActive) return renderGeneralQuiz();\
+\
+    return (\
+      <div className="space-y-6 pb-24 animate-fadeIn">\
+        <div className="px-2">\
+          <h2 className="text-2xl font-extrabold text-gray-800">Pr\'e1cticas y Evaluaciones</h2>\
+          <p className="text-gray-500 text-sm mt-1">Elige el m\'e9todo de evaluaci\'f3n interactivo para poner a prueba tus protocolos.</p>\
+        </div>\
+\
+        \{/* Acceso a Interactivos r\'e1pidos */\}\
+        <div className="px-2 grid grid-cols-1 sm:grid-cols-2 gap-4">\
+          <div className="bg-gradient-to-br from-teal-500 to-teal-700 p-5 rounded-3xl text-white shadow-sm flex flex-col justify-between">\
+            <div>\
+              <HelpCircle className="w-8 h-8 mb-2" />\
+              <h3 className="font-extrabold text-lg">Mitos vs Realidad</h3>\
+              <p className="text-xs text-teal-100 mt-1">Identifica errores comunes y mitos peligrosos de primeros auxilios. Banco de 20 afirmaciones.</p>\
+            </div>\
+            <button \
+              onClick=\{() => setGameActive(true)\}\
+              className="mt-4 bg-white text-teal-800 text-xs font-bold py-2 px-4 rounded-xl shadow hover:bg-gray-50 transition w-fit"\
+            >\
+              Jugar ahora\
+            </button>\
+          </div>\
+\
+          <div className="bg-gradient-to-br from-purple-500 to-purple-700 p-5 rounded-3xl text-white shadow-sm flex flex-col justify-between">\
+            <div>\
+              <Award className="w-8 h-8 mb-2" />\
+              <h3 className="font-extrabold text-lg">Cuestionario Formal</h3>\
+              <p className="text-xs text-purple-100 mt-1">Test completo de opci\'f3n m\'faltiple con justificaci\'f3n t\'e9cnica. 20 preguntas aleatorias.</p>\
+            </div>\
+            <button \
+              onClick=\{() => setQuizActive(true)\}\
+              className="mt-4 bg-white text-purple-800 text-xs font-bold py-2 px-4 rounded-xl shadow hover:bg-gray-50 transition w-fit"\
+            >\
+              Comenzar Test\
+            </button>\
+          </div>\
+        </div>\
+\
+        <div className="px-2">\
+          <h3 className="text-lg font-bold text-gray-800 mb-3">Banco de 20 Casos Cl\'ednicos (Instituciones)</h3>\
+          <div className="space-y-4">\
+            \{SIMULATIONS.map(sim => (\
+              <div key=\{sim.id\} className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">\
+                <div className="flex justify-between items-start mb-2">\
+                  <h4 className="font-bold text-gray-900 text-sm">\{sim.title\}</h4>\
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">\
+                    \{sim.difficulty\}\
+                  </span>\
+                </div>\
+                <p className="text-xs text-gray-500 mb-4 leading-relaxed line-clamp-2">\{sim.description\}</p>\
+                <button \
+                  onClick=\{() => \{\
+                    setActiveSimulation(sim);\
+                    setSimState(\{ qIndex: 0, score: 0, finished: false, feedback: null \});\
+                  \}\}\
+                  className="w-full bg-blue-50 text-blue-700 py-2 rounded-xl text-xs font-bold flex items-center justify-center hover:bg-blue-600 hover:text-white transition"\
+                >\
+                  <Activity className="w-4 h-4 mr-1.5" /> Iniciar Simulacro\
+                </button>\
+              </div>\
+            ))\}\
+          </div>\
+        </div>\
+      </div>\
+    );\
+  \};\
+\
+  // Renderizador del Juego Verdadero / Falso\
+  const renderTrueFalseGame = () => \{\
+    if (gameFinished) \{\
+      return (\
+        <div className="pb-24 animate-fadeIn text-center mt-10 px-4">\
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-teal-100 text-teal-600 mb-6 shadow-inner">\
+            <Award className="w-10 h-10" />\
+          </div>\
+          <h2 className="text-3xl font-extrabold text-gray-900 mb-2">\'a1Juego Completado!</h2>\
+          <p className="text-gray-600 text-lg mb-6">Has identificado correctamente <span className="font-extrabold text-teal-600 text-2xl">\{gameScore\}</span> de <span className="font-bold">\{TRUE_FALSE_GAME.length\}</span> mitos.</p>\
+          <button \
+            onClick=\{resetGame\}\
+            className="w-full bg-teal-600 text-white py-4 rounded-2xl font-bold hover:bg-teal-700 transition shadow-lg"\
+          >\
+            Volver a empezar\
+          </button>\
+          <button \
+            onClick=\{() => handleTabChange('simulations')\}\
+            className="w-full bg-gray-200 text-gray-700 py-3 rounded-2xl font-bold mt-3 hover:bg-gray-300 transition"\
+          >\
+            Men\'fa de Pr\'e1cticas\
+          </button>\
+        </div>\
+      );\
+    \}\
+\
+    const currentItem = TRUE_FALSE_GAME[gameIndex];\
+\
+    const handleAnswer = (userAnswer) => \{\
+      const isCorrect = userAnswer === currentItem.isTrue;\
+      setGameFeedback(\{ isCorrect, text: currentItem.feedback \});\
+      if (isCorrect) setGameScore(prev => prev + 1);\
+    \};\
+\
+    const handleNext = () => \{\
+      setGameFeedback(null);\
+      if (gameIndex + 1 < TRUE_FALSE_GAME.length) \{\
+        setGameIndex(prev => prev + 1);\
+      \} else \{\
+        setGameFinished(true);\
+      \}\
+    \};\
+\
+    return (\
+      <div className="pb-24 animate-fadeIn px-2 space-y-6">\
+        <div className="flex justify-between items-center">\
+          <button onClick=\{resetGame\} className="flex items-center text-gray-500 font-bold text-sm bg-white px-3 py-1.5 rounded-xl shadow-sm">\
+            <ArrowLeft className="w-4 h-4 mr-1" /> Salir\
+          </button>\
+          <span className="text-xs font-bold text-teal-600 bg-teal-100 px-3 py-1 rounded-full uppercase tracking-wider">Mito \{gameIndex + 1\}/\{TRUE_FALSE_GAME.length\}</span>\
+        </div>\
+\
+        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-center space-y-6">\
+          <h3 className="text-lg font-extrabold text-gray-800 leading-relaxed">\
+            "\{currentItem.statement\}"\
+          </h3>\
+\
+          \{!gameFeedback ? (\
+            <div className="flex space-x-4 pt-4">\
+              <button \
+                onClick=\{() => handleAnswer(true)\}\
+                className="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-2xl shadow transition flex items-center justify-center space-x-2 active:scale-95"\
+              >\
+                <ThumbsUp className="w-5 h-5" />\
+                <span>Verdadero</span>\
+              </button>\
+              <button \
+                onClick=\{() => handleAnswer(false)\}\
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-2xl shadow transition flex items-center justify-center space-x-2 active:scale-95"\
+              >\
+                <ThumbsDown className="w-5 h-5" />\
+                <span>Falso</span>\
+              </button>\
+            </div>\
+          ) : (\
+            <div className=\{`p-5 rounded-2xl text-left border-2 animate-fadeIn space-y-4 $\{\
+              gameFeedback.isCorrect ? 'bg-green-50 border-green-200 text-green-900' : 'bg-red-50 border-red-200 text-red-900'\
+            \}`\}>\
+              <h4 className="font-extrabold flex items-center text-base">\
+                \{gameFeedback.isCorrect ? <CheckCircle className="w-5 h-5 mr-1.5 text-green-600" /> : <XCircle className="w-5 h-5 mr-1.5 text-red-600" />\}\
+                \{gameFeedback.isCorrect ? '\'a1Has acertado!' : 'Has ca\'eddo en el mito'\}\
+              </h4>\
+              <p className="text-sm leading-relaxed">\{gameFeedback.text\}</p>\
+              <button \
+                onClick=\{handleNext\}\
+                className="w-full bg-gray-900 text-white font-bold py-3 rounded-xl hover:bg-gray-850 transition"\
+              >\
+                \{gameIndex + 1 < TRUE_FALSE_GAME.length ? 'Siguiente Mito \uc0\u8594 ' : 'Ver Resultado'\}\
+              </button>\
+            </div>\
+          )\}\
+        </div>\
+      </div>\
+    );\
+  \};\
+\
+  // Renderizador de Cuestionario tipo test formal\
+  const renderGeneralQuiz = () => \{\
+    if (quizFinished) \{\
+      const isApproved = quizScore >= GENERAL_QUIZ.length / 2;\
+      return (\
+        <div className="pb-24 animate-fadeIn text-center mt-10 px-4">\
+          <div className=\{`inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 shadow-inner $\{isApproved ? 'bg-purple-100 text-purple-600' : 'bg-red-100 text-red-600'\}`\}>\
+            \{isApproved ? <CheckCircle className="w-10 h-10" /> : <XCircle className="w-10 h-10" />\}\
+          </div>\
+          <h2 className="text-3xl font-extrabold text-gray-900 mb-2">Cuestionario Finalizado</h2>\
+          <p className="text-gray-600 text-lg mb-6">Puntuaci\'f3n: <span className="font-extrabold text-purple-600 text-2xl">\{quizScore\}</span> de <span className="font-bold">\{GENERAL_QUIZ.length\}</span> correctas.</p>\
+          <button \
+            onClick=\{resetQuiz\}\
+            className="w-full bg-purple-600 text-white py-4 rounded-2xl font-bold hover:bg-purple-700 transition shadow-lg"\
+          >\
+            Repetir Test\
+          </button>\
+          <button \
+            onClick=\{() => handleTabChange('simulations')\}\
+            className="w-full bg-gray-200 text-gray-700 py-3 rounded-2xl font-bold mt-3 hover:bg-gray-300 transition"\
+          >\
+            Volver a Pr\'e1cticas\
+          </button>\
+        </div>\
+      );\
+    \}\
+\
+    const currentQuiz = GENERAL_QUIZ[quizIndex];\
+\
+    const handleQuizAnswer = (optionIdx) => \{\
+      const isCorrect = optionIdx === currentQuiz.correctIndex;\
+      setQuizFeedback(\{ isCorrect, text: currentQuiz.feedback \});\
+      if (isCorrect) setQuizScore(prev => prev + 1);\
+    \};\
+\
+    const handleQuizNext = () => \{\
+      setQuizFeedback(null);\
+      if (quizIndex + 1 < GENERAL_QUIZ.length) \{\
+        setQuizIndex(prev => prev + 1);\
+      \} else \{\
+        setQuizFinished(true);\
+      \}\
+    \};\
+\
+    return (\
+      <div className="pb-24 animate-fadeIn px-2 space-y-6">\
+        <div className="flex justify-between items-center">\
+          <button onClick=\{resetQuiz\} className="flex items-center text-gray-500 font-bold text-sm bg-white px-3 py-1.5 rounded-xl shadow-sm">\
+            <ArrowLeft className="w-4 h-4 mr-1" /> Salir\
+          </button>\
+          <span className="text-xs font-bold text-purple-600 bg-purple-100 px-3 py-1 rounded-full uppercase tracking-wider">Pregunta \{quizIndex + 1\}/\{GENERAL_QUIZ.length\}</span>\
+        </div>\
+\
+        <div className="bg-purple-800 text-white p-6 rounded-t-3xl shadow-lg relative overflow-hidden">\
+          <h3 className="text-lg font-bold leading-relaxed relative z-10">\{currentQuiz.question\}</h3>\
+        </div>\
+\
+        <div className="bg-white p-5 rounded-b-3xl shadow-sm border border-gray-100 border-t-0 space-y-3">\
+          \{!quizFeedback ? (\
+            currentQuiz.options.map((opt, idx) => (\
+              <button \
+                key=\{idx\}\
+                onClick=\{() => handleQuizAnswer(idx)\}\
+                className="w-full text-left p-4 rounded-xl border border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition"\
+              >\
+                <p className="text-sm font-medium text-gray-800">\{opt\}</p>\
+              </button>\
+            ))\
+          ) : (\
+            <div className=\{`p-5 rounded-xl border-2 animate-fadeIn space-y-4 $\{\
+              quizFeedback.isCorrect ? 'bg-green-50 border-green-200 text-green-900' : 'bg-red-50 border-red-200 text-red-900'\
+            \}`\}>\
+              <h4 className="font-extrabold flex items-center text-sm">\
+                \{quizFeedback.isCorrect ? <CheckCircle className="w-5 h-5 mr-1.5 text-green-600" /> : <XCircle className="w-5 h-5 mr-1.5 text-red-600" />\}\
+                \{quizFeedback.isCorrect ? '\'a1Correcto!' : 'Respuesta Incorrecta'\}\
+              </h4>\
+              <p className="text-xs leading-relaxed">\{quizFeedback.text\}</p>\
+              <button \
+                onClick=\{handleQuizNext\}\
+                className="w-full bg-gray-950 text-white font-bold py-3 rounded-xl hover:bg-gray-850 transition text-sm"\
+              >\
+                \{quizIndex + 1 < GENERAL_QUIZ.length ? 'Siguiente Pregunta' : 'Ver Resultados'\}\
+              </button>\
+            </div>\
+          )\}\
+        </div>\
+      </div>\
+    );\
+  \};\
+\
+  const renderActiveSimulation = () => \{\
+    if (!activeSimulation) return null;\
+    \
+    const \{ qIndex, finished, score, feedback \} = simState;\
+    \
+    if (finished) \{\
+      const isApproved = score >= activeSimulation.questions.length / 2;\
+      return (\
+        <div className="pb-24 animate-fadeIn text-center mt-10 px-4">\
+          <div className=\{`inline-flex items-center justify-center w-24 h-24 rounded-full mb-6 shadow-inner $\{isApproved ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'\}`\}>\
+            \{isApproved ? <CheckCircle className="w-12 h-12" /> : <XCircle className="w-12 h-12" />\}\
+          </div>\
+          <h2 className="text-3xl font-extrabold text-gray-900 mb-3">Evaluaci\'f3n Finalizada</h2>\
+          <p className="text-gray-600 text-lg mb-8">Has obtenido <span className="font-extrabold text-2xl text-blue-600">\{score\}</span> de <span className="font-bold text-xl">\{activeSimulation.questions.length\}</span> aciertos.</p>\
+          \
+          \{!isApproved && (\
+            <div className="bg-yellow-50 text-yellow-800 p-4 rounded-2xl mb-8 text-xs text-left border border-yellow-200">\
+              <span className="font-bold block mb-1">Recomendaci\'f3n:</span>\
+              Parece que hubo algunos fallos cr\'edticos. Te sugerimos revisar la secci\'f3n de <b>Gu\'edas</b> antes de intentarlo de nuevo. La seguridad del paciente depende de seguir el protocolo exacto.\
+            </div>\
+          )\}\
+\
+          <button \
+            onClick=\{() => setActiveSimulation(null)\}\
+            className="w-full bg-gray-900 text-white px-6 py-4 rounded-2xl font-bold text-base hover:bg-gray-850 transition shadow-lg"\
+          >\
+            Volver a Casos Pr\'e1cticos\
+          </button>\
+        </div>\
+      );\
+    \}\
+\
+    const question = activeSimulation.questions[qIndex];\
+\
+    const handleAnswer = (option) => \{\
+      setSimState(prev => (\{ ...prev, feedback: option \}));\
+    \};\
+\
+    const nextQuestion = () => \{\
+      const wasCorrect = simState.feedback.isCorrect;\
+      \
+      setSimState(prev => \{\
+        const nextScore = wasCorrect ? prev.score + 1 : prev.score;\
+        const nextIndex = prev.qIndex + 1;\
+        const isFinished = nextIndex >= activeSimulation.questions.length;\
+\
+        return \{\
+          ...prev,\
+          score: nextScore,\
+          qIndex: isFinished ? prev.qIndex : nextIndex,\
+          finished: isFinished,\
+          feedback: null\
+        \};\
+      \});\
+    \};\
+\
+    return (\
+      <div className="pb-24 animate-fadeIn">\
+        <div className="flex justify-between items-center mb-4 px-2">\
+           <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">Caso Cl\'ednico \{qIndex + 1\}/\{activeSimulation.questions.length\}</span>\
+           <button onClick=\{() => setActiveSimulation(null)\} className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">Salir</button>\
+        </div>\
+\
+        <div className="bg-blue-800 text-white p-6 rounded-t-3xl shadow-lg relative overflow-hidden">\
+          <div className="absolute top-0 left-0 w-full h-1 bg-white opacity-20">\
+            <div className="h-full bg-blue-300 animate-pulse" style=\{\{width: `$\{((qIndex)/activeSimulation.questions.length)*100\}%`\}\}></div>\
+          </div>\
+          <h3 className="text-base font-bold leading-relaxed relative z-10">\{question.text\}</h3>\
+        </div>\
+        \
+        <div className="bg-white p-4 rounded-b-3xl shadow-md border border-gray-100 border-t-0 space-y-3 pt-6">\
+          \{!feedback ? (\
+            question.options.map((opt, idx) => (\
+              <button \
+                key=\{idx\}\
+                onClick=\{() => handleAnswer(opt)\}\
+                className="w-full text-left p-4 rounded-2xl border-2 border-gray-100 hover:border-blue-400 hover:bg-blue-50 transition active:scale-[0.98]"\
+              >\
+                <p className="text-sm font-medium text-gray-800">\{opt.text\}</p>\
+              </button>\
+            ))\
+          ) : (\
+            <div className=\{`p-5 rounded-2xl border-2 animate-fadeIn space-y-4 $\{feedback.isCorrect ? 'bg-green-50 border-green-200 text-green-950' : 'bg-red-50 border-red-200 text-red-955'\}`\}>\
+              <div className="flex items-center mb-1">\
+                \{feedback.isCorrect ? <CheckCircle className="w-5 h-5 mr-1.5 text-green-600" /> : <XCircle className="w-5 h-5 mr-1.5 text-red-600" />\}\
+                <span className="font-extrabold text-sm">\{feedback.isCorrect ? 'Decisi\'f3n Correcta' : 'Error de Protocolo'\}</span>\
+              </div>\
+              <p className="text-xs leading-relaxed opacity-90">\{feedback.feedback\}</p>\
+              \
+              <button \
+                onClick=\{nextQuestion\}\
+                className=\{`w-full py-3 rounded-xl font-bold text-white shadow-md transition active:scale-[0.98] $\{feedback.isCorrect ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'\}`\}\
+              >\
+                \{qIndex + 1 < activeSimulation.questions.length ? 'Siguiente Situaci\'f3n' : 'Finalizar Simulacro'\}\
+              </button>\
+            </div>\
+          )\}\
+        </div>\
+      </div>\
+    );\
+  \};\
+\
+  const renderMedia = () => (\
+    <div className="space-y-6 pb-24 animate-fadeIn">\
+      <div className="px-2">\
+        <h2 className="text-2xl font-extrabold text-gray-800">Videoteca Formativa</h2>\
+        <p className="text-gray-500 text-sm mt-1">Material audiovisual de referencia interactivo con reproductor alternativo paso a paso para el centro.</p>\
+      </div>\
+\
+      <div className="grid grid-cols-1 gap-5 px-2">\
+        \{MEDIA.map(video => (\
+          <div key=\{video.id\} className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden group">\
+            <div \
+              className=\{`h-44 bg-gradient-to-br $\{video.color\} relative flex items-center justify-center cursor-pointer`\}\
+              onClick=\{() => setActiveMedia(video)\}\
+            >\
+              <div className="absolute inset-0 bg-black opacity-10 group-hover:opacity-5 transition"></div>\
+              \
+              \{/* Miniatura visual de alta calidad basada en SVG */\}\
+              <div className="absolute inset-4 flex items-center justify-center">\
+                \{video.svgPreview\}\
+              </div>\
+\
+              <div className="bg-white bg-opacity-95 rounded-full p-3.5 transform group-hover:scale-110 transition shadow-lg relative z-10">\
+                 <Play className="w-6 h-6 text-gray-900 ml-0.5 animate-pulse" />\
+              </div>\
+              \
+              <div className="absolute bottom-3 right-3 bg-black bg-opacity-80 font-bold text-white text-[10px] px-2.5 py-1 rounded-lg">\
+                \{video.duration\} Mins\
+              </div>\
+            </div>\
+            <div className="p-5 flex justify-between items-center bg-white">\
+              <div>\
+                <h3 className="font-extrabold text-gray-950 text-sm leading-tight">\{video.title\}</h3>\
+                <span className="text-[10px] text-blue-600 font-bold tracking-wider uppercase mt-1 block">Pr\'e1ctica de Emergencia</span>\
+              </div>\
+              <button \
+                onClick=\{() => setActiveMedia(video)\}\
+                className="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs py-2 px-4 rounded-xl flex items-center"\
+              >\
+                <Eye className="w-4 h-4 mr-1" /> Estudiar\
+              </button>\
+            </div>\
+          </div>\
+        ))\}\
+      </div>\
+    </div>\
+  );\
+\
+  // --- RENDER PRINCIPAL ---\
+  return (\
+    <div className="min-h-screen bg-gray-100 font-sans relative flex justify-center animate-fadeIn">\
+      \
+      \{/* Contenedor principal de la aplicaci\'f3n */\}\
+      <div className="w-full max-w-md bg-gray-50 min-h-screen shadow-2xl relative overflow-hidden flex flex-col">\
+        \
+        \{/* Cabecera corporativa */\}\
+        <header className="bg-white pt-12 pb-4 px-6 shadow-sm z-10 flex-shrink-0">\
+          <div className="flex items-center justify-between">\
+            <div>\
+              <h1 className="text-2xl font-black text-gray-900 tracking-tight">FP<span className="text-blue-600">DUAL</span></h1>\
+              <p className="text-xs text-gray-500 font-bold uppercase mt-0.5 tracking-wider">M\'f3dulo Primeros Auxilios</p>\
+            </div>\
+            <div className="bg-red-50 border border-red-100 p-2.5 rounded-2xl shadow-sm">\
+              <BriefcaseMedical className="w-7 h-7 text-red-600 animate-pulse" />\
+            </div>\
+          </div>\
+        </header>\
+\
+        \{/* Contenido Din\'e1mico */\}\
+        <main className="p-4 overflow-y-auto flex-1 custom-scrollbar">\
+          \{activeTab === 'home' && renderHome()\}\
+          \
+          \{activeTab === 'guides' && !selectedGuide && renderGuidesList()\}\
+          \{activeTab === 'guides' && selectedGuide && renderGuideDetail()\}\
+          \
+          \{activeTab === 'simulations' && !activeSimulation && renderSimulationsList()\}\
+          \{activeTab === 'simulations' && activeSimulation && renderActiveSimulation()\}\
+          \
+          \{activeTab === 'media' && renderMedia()\}\
+        </main>\
+\
+        \{/* Bot\'f3n Flotante SOS */\}\
+        <button \
+          onClick=\{() => setShowSOS(true)\}\
+          className="absolute bottom-24 right-6 bg-red-600 text-white p-4 rounded-full shadow-2xl hover:bg-red-700 transition z-40 flex items-center justify-center animate-pulse border-4 border-white"\
+        >\
+          <PhoneCall className="w-8 h-8" />\
+        </button>\
+\
+        \{/* Navegaci\'f3n Inferior (Pesta\'f1as) */\}\
+        <nav className="bg-white border-t border-gray-200 flex justify-around py-2 px-1 z-30 pb-safe flex-shrink-0 shadow-[0_-5px_15px_rgba(0,0,0,0.03)]">\
+          <button onClick=\{() => handleTabChange('home')\} className=\{`flex flex-col items-center w-full py-2 rounded-xl transition $\{activeTab === 'home' ? 'text-blue-700 bg-blue-50' : 'text-gray-400 hover:bg-gray-50'\}`\}>\
+            <Activity className="w-6 h-6 mb-1" strokeWidth=\{activeTab === 'home' ? 2.5 : 2\} />\
+            <span className="text-[10px] font-extrabold uppercase tracking-wide">Inicio</span>\
+          </button>\
+          <button onClick=\{() => handleTabChange('guides')\} className=\{`flex flex-col items-center w-full py-2 rounded-xl transition $\{activeTab === 'guides' ? 'text-blue-700 bg-blue-50' : 'text-gray-400 hover:bg-gray-50'\}`\}>\
+            <BookOpen className="w-6 h-6 mb-1" strokeWidth=\{activeTab === 'guides' ? 2.5 : 2\} />\
+            <span className="text-[10px] font-extrabold uppercase tracking-wide">Manual</span>\
+          </button>\
+          <button onClick=\{() => handleTabChange('simulations')\} className=\{`flex flex-col items-center w-full py-2 rounded-xl transition $\{activeTab === 'simulations' ? 'text-blue-700 bg-blue-50' : 'text-gray-400 hover:bg-gray-50'\}`\}>\
+            <HeartPulse className="w-6 h-6 mb-1" strokeWidth=\{activeTab === 'simulations' ? 2.5 : 2\} />\
+            <span className="text-[10px] font-extrabold uppercase tracking-wide">Pr\'e1cticas</span>\
+          </button>\
+          <button onClick=\{() => handleTabChange('media')\} className=\{`flex flex-col items-center w-full py-2 rounded-xl transition $\{activeTab === 'media' ? 'text-blue-700 bg-blue-50' : 'text-gray-400 hover:bg-gray-50'\}`\}>\
+            <Video className="w-6 h-6 mb-1" strokeWidth=\{activeTab === 'media' ? 2.5 : 2\} />\
+            <span className="text-[10px] font-extrabold uppercase tracking-wide">V\'eddeos</span>\
+          </button>\
+        </nav>\
+\
+        \{/* Panel de Emergencia Directa SOS */\}\
+        \{showSOS && (\
+          <div className="absolute inset-0 bg-gray-900 bg-opacity-70 z-50 flex items-end justify-center animate-fadeIn backdrop-blur-sm">\
+            <div className="bg-white w-full rounded-t-3xl overflow-hidden shadow-2xl transform transition-transform translate-y-0">\
+              <div className="bg-red-600 p-6 flex justify-between items-center text-white">\
+                <div>\
+                  <h2 className="text-xl font-extrabold uppercase tracking-wider flex items-center">\
+                    <AlertTriangle className="w-6 h-6 mr-2" /> Emergencia Real\
+                  </h2>\
+                  <p className="text-red-100 text-sm mt-1">L\'edneas de actuaci\'f3n directa</p>\
+                </div>\
+                <button onClick=\{() => setShowSOS(false)\} className="bg-red-700 p-2 rounded-full hover:bg-red-800 transition">\
+                  <XCircle className="w-6 h-6" />\
+                </button>\
+              </div>\
+              <div className="p-6 space-y-4 pb-12">\
+                <a href="tel:112" className="flex items-center p-5 bg-white border-2 border-red-100 rounded-2xl hover:border-red-400 hover:bg-red-50 transition shadow-sm active:scale-95">\
+                  <div className="bg-red-600 text-white p-4 rounded-2xl mr-5 shadow-md">\
+                    <Phone className="w-8 h-8" />\
+                  </div>\
+                  <div>\
+                    <h3 className="font-black text-gray-900 text-2xl tracking-widest">112</h3>\
+                    <p className="text-sm text-gray-500 font-bold uppercase">Emergencias Generales</p>\
+                  </div>\
+                </a>\
+                \
+                <a href="tel:915620420" className="flex items-center p-5 bg-white border-2 border-green-100 rounded-2xl hover:border-green-400 hover:bg-green-50 transition shadow-sm active:scale-95">\
+                  <div className="bg-green-600 text-white p-4 rounded-2xl mr-5 shadow-md">\
+                    <AlertTriangle className="w-8 h-8" />\
+                  </div>\
+                  <div>\
+                    <h3 className="font-black text-gray-900 text-xl tracking-widest">91 562 04 20</h3>\
+                    <p className="text-sm text-gray-500 font-bold uppercase">Instituto Toxicolog\'eda</p>\
+                  </div>\
+                </a>\
+\
+                <div className="mt-6 bg-gray-50 p-4 rounded-xl text-xs text-gray-600 text-center font-medium border border-gray-200">\
+                  \uc0\u9888 \u65039  Prepara la ubicaci\'f3n exacta y el estado de la v\'edctima antes de llamar. No cuelgues hasta que el operador lo indique.\
+                </div>\
+              </div>\
+            </div>\
+          </div>\
+        )\}\
+\
+        \{/* Modal de Estudio del V\'eddeo con Reproductor o Fallback interactivo */\}\
+        \{activeMedia && (\
+          <div className="absolute inset-0 bg-gray-50 z-50 flex flex-col animate-fadeIn overflow-y-auto">\
+            <div className="flex justify-between items-center p-4 bg-gray-900 text-white sticky top-0 z-10">\
+              <h3 className="font-extrabold text-sm truncate pr-4">\{activeMedia.title\}</h3>\
+              <button onClick=\{() => setActiveMedia(null)\} className="text-white hover:text-gray-300 bg-gray-800 rounded-full p-1">\
+                <XCircle className="w-6 h-6" />\
+              </button>\
+            </div>\
+            \
+            \{/* Reproductor de V\'eddeo */\}\
+            <div className="bg-black w-full aspect-video flex-shrink-0 flex items-center justify-center relative group">\
+              <iframe \
+                className="w-full h-full" \
+                src=\{activeMedia.embedUrl\}\
+                title=\{activeMedia.title\}\
+                frameBorder="0" \
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" \
+                allowFullScreen\
+              ></iframe>\
+            </div>\
+\
+            \{/* Gu\'eda Alternativa de Fallback Integrada (No depende de la conexi\'f3n de Youtube) */\}\
+            <div className="p-6 space-y-6">\
+              <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4">\
+                <h4 className="font-extrabold text-blue-900 text-xs uppercase tracking-wider flex items-center mb-1">\
+                  <Info className="w-4 h-4 mr-1 flex-shrink-0" />\
+                  Gu\'eda de Estudio Paso a Paso\
+                </h4>\
+                <p className="text-[11px] text-blue-700 leading-relaxed">\
+                  Si tu conexi\'f3n institucional bloquea la carga del reproductor de YouTube, puedes memorizar y estudiar la maniobra oficial con estos pasos resumidos:\
+                </p>\
+              </div>\
+\
+              <div className="space-y-4">\
+                \{activeMedia.fallbackSteps.map((step, idx) => (\
+                  <div key=\{idx\} className="bg-white p-4 rounded-2xl border border-gray-100 flex items-start space-x-3 shadow-sm">\
+                    <span className="w-6 h-6 bg-gray-100 text-gray-700 border border-gray-200 font-extrabold text-xs rounded-full flex items-center justify-center flex-shrink-0">\
+                      \{idx + 1\}\
+                    </span>\
+                    <div className="space-y-1">\
+                      <h5 className="font-extrabold text-gray-900 text-xs leading-relaxed">\{step.step\}</h5>\
+                      <p className="text-[11px] text-gray-500 leading-relaxed">\{step.desc\}</p>\
+                    </div>\
+                  </div>\
+                ))\}\
+              </div>\
+            </div>\
+          </div>\
+        )\}\
+      </div>\
+\
+      <style dangerouslySetInnerHTML=\{\{__html: `\
+        .animate-fadeIn \{ animation: fadeIn 0.25s ease-out forwards; \}\
+        @keyframes fadeIn \{ from \{ opacity: 0; transform: translateY(5px); \} to \{ opacity: 1; transform: translateY(0); \} \}\
+        .pb-safe \{ padding-bottom: env(safe-area-inset-bottom, 1rem); \}\
+        .custom-scrollbar::-webkit-scrollbar \{ width: 6px; \}\
+        .custom-scrollbar::-webkit-scrollbar-track \{ background: transparent; \}\
+        .custom-scrollbar::-webkit-scrollbar-thumb \{ background-color: #cbd5e1; border-radius: 20px; \}\
+      `\}\} />\
+    </div>\
+  );\
+\}}
